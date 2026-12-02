@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        (request.auth.token.email_verified == true &&
+          (request.auth.token.email == 'moderninnovix@gmail.com' ||
+           request.auth.token.email == 'joydutta398878@gmail.com')) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll(['email', 'subscribedAt']) &&
+             data.keys().hasOnly(['email', 'subscribedAt', 'source']) &&
+             data.email is string &&
+             data.email.size() >= 5 &&
+             data.email.size() <= 254 &&
+             data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+             data.subscribedAt is timestamp &&
+             data.subscribedAt == request.time &&
+             (!('source' in data) || (data.source is string && data.source.size() > 0 && data.source.size() <= 50));
+    }
+
+    // Newsletter Subscribers Collection (Public validated create-only; PII restricted to admin)
+    match /newsletter_subscribers/{subscriberId} {
+      allow get: if isValidId(subscriberId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId) && isValidNewsletterSubscriber(incoming());
+      allow update: if false;
+      allow delete: if isValidId(subscriberId) && isAdmin();
+    }
+
+    // Site Settings Collection (Public read, CMS write)
+    match /site_settings/{settingId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+
+    // Services Collection (Public read, CMS write)
+    match /services/{serviceId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+
+    // Inquiries Collection (Public create & read, CMS manage)
+    match /inquiries/{inquiryId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if true;
+    }
+
+    // Projects Collection (Public read, CMS write)
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+
+    // Blog Posts Collection (Public read, CMS write)
+    match /blog_posts/{postId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+  }
+}

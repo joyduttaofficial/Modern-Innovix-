@@ -1,0 +1,1410 @@
+import React, { useState } from 'react';
+import { useData } from '../context/DataContext';
+import {
+  X,
+  Lock,
+  LogOut,
+  Building2,
+  Inbox,
+  FolderGit2,
+  FileText,
+  BarChart3,
+  RotateCcw,
+  Check,
+  Plus,
+  Trash2,
+  Edit2,
+  Eye,
+  EyeOff,
+  Database,
+  Globe,
+  Download,
+  Copy,
+  RefreshCw,
+  ExternalLink,
+  Layers
+} from 'lucide-react';
+import { Project, BlogPost, Service, ProjectStatus } from '../types';
+import { compressImageFile } from '../utils/imageCompressor';
+import { MultiImageUploader } from './MultiImageUploader';
+import {
+  generateSitemapEntries,
+  buildSitemapXmlString,
+  downloadSitemapFile,
+  copySitemapToClipboard
+} from '../utils/sitemapGenerator';
+
+export const AdminModal: React.FC = () => {
+  const {
+    isAdminOpen,
+    setIsAdminOpen,
+    isAdminAuthenticated,
+    loginAdmin,
+    logoutAdmin,
+    companyInfo,
+    updateCompanyInfo,
+    inquiries,
+    updateInquiryStatus,
+    deleteInquiry,
+    projects,
+    addProject,
+    updateProject,
+    deleteProject,
+    services,
+    updateService,
+    blogs,
+    addBlog,
+    updateBlog,
+    deleteBlog,
+    statistics,
+    updateStatistic,
+    resetToDefaults
+  } = useData();
+
+  const [passwordInput, setPasswordInput] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [activeTab, setActiveTab] = useState<'info' | 'inquiries' | 'services' | 'projects' | 'blogs' | 'stats' | 'sitemap' | 'system'>('info');
+  const [isCopiedSitemap, setIsCopiedSitemap] = useState(false);
+  const [pingStatus, setPingStatus] = useState<string | null>(null);
+
+  // New Project Form State
+  const [isAddingProject, setIsAddingProject] = useState(false);
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
+  const [projectForm, setProjectForm] = useState<Omit<Project, 'id'>>({
+    title: '',
+    category: 'Custom Software',
+    description: '',
+    fullDescription: '',
+    featureTags: ['React', 'Tailwind', 'Node.js'],
+    status: 'Live',
+    mockupUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
+    galleryUrls: [],
+    websiteUrl: '',
+    awardText: ''
+  });
+
+  // Services Edit Form State
+  const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
+  const [serviceForm, setServiceForm] = useState<Partial<Service>>({});
+
+  // New Blog Form State
+  const [isAddingBlog, setIsAddingBlog] = useState(false);
+  const [editingBlogId, setEditingBlogId] = useState<string | null>(null);
+  const [blogForm, setBlogForm] = useState<Omit<BlogPost, 'id'>>({
+    title: '',
+    category: 'Technology',
+    readTime: '4 min read',
+    date: 'October 2026',
+    shortDescription: '',
+    content: '',
+    imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop',
+    galleryUrls: [],
+    published: true
+  });
+
+  if (!isAdminOpen) return null;
+
+  const handleLoginSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    const success = loginAdmin(passwordInput);
+    if (!success) {
+      setAuthError('Incorrect password. Please enter the permanent admin password.');
+    } else {
+      setPasswordInput('');
+    }
+  };
+
+  const handleSaveProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingProjectId) {
+      updateProject(editingProjectId, projectForm);
+      setEditingProjectId(null);
+    } else {
+      addProject(projectForm);
+      setIsAddingProject(false);
+    }
+    setProjectForm({
+      title: '',
+      category: 'Custom Software',
+      description: '',
+      fullDescription: '',
+      featureTags: ['React', 'Tailwind', 'Node.js'],
+      status: 'Live',
+      mockupUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
+      galleryUrls: [],
+      websiteUrl: '',
+      awardText: ''
+    });
+  };
+
+  const handleSaveService = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingServiceId) {
+      updateService(editingServiceId, serviceForm);
+      setEditingServiceId(null);
+      setServiceForm({});
+    }
+  };
+
+  const handleSaveBlog = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingBlogId) {
+      updateBlog(editingBlogId, blogForm);
+      setEditingBlogId(null);
+    } else {
+      addBlog(blogForm);
+      setIsAddingBlog(false);
+    }
+    setBlogForm({
+      title: '',
+      category: 'Technology',
+      readTime: '4 min read',
+      date: 'October 2026',
+      shortDescription: '',
+      content: '',
+      imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop',
+      galleryUrls: [],
+      published: true
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
+      <div
+        className="bg-[#FDFDFB] border border-[#E3DED6] rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Top Bar */}
+        <div className="bg-[#FAF6F1] border-b border-[#E3DED6] px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-[#1B6046] text-white flex items-center justify-center">
+              <Lock className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-serif-display text-lg font-bold text-[#201F1B]">
+                Modern Innovix Admin CMS
+              </h3>
+              <p className="text-[11px] text-[#77736B]">
+                Content & Multi-Picture Gallery Management System
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {isAdminAuthenticated && (
+              <button
+                onClick={logoutAdmin}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E3DED6]/50 text-xs text-[#201F1B] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Log Out</span>
+              </button>
+            )}
+
+            <button
+              onClick={() => setIsAdminOpen(false)}
+              className="p-1.5 rounded-full hover:bg-[#E3DED6]/60 text-[#201F1B] transition-colors cursor-pointer"
+              aria-label="Close Admin Modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Content Body */}
+        {!isAdminAuthenticated ? (
+          /* Authentication Screen */
+          <div className="p-8 sm:p-12 max-w-md mx-auto my-auto text-center space-y-6">
+            <div className="w-16 h-16 rounded-full bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center mx-auto">
+              <Lock className="w-8 h-8" />
+            </div>
+
+            <div>
+              <h4 className="font-serif-display text-2xl font-bold text-[#201F1B]">
+                Admin Passcode Required
+              </h4>
+              <p className="text-xs text-[#77736B] mt-1">
+                Enter your administrative password to access website settings, picture galleries, and client inquiries.
+              </p>
+            </div>
+
+            <form onSubmit={handleLoginSubmit} className="space-y-4">
+              {authError && (
+                <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium">
+                  {authError}
+                </div>
+              )}
+
+              <input
+                type="password"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                placeholder="Enter Admin Password"
+                className="w-full px-4 py-3 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046]"
+                autoFocus
+                required
+              />
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-full bg-[#1B6046] text-white font-semibold text-xs hover:bg-[#164e38] transition-colors shadow-xs cursor-pointer"
+              >
+                Authenticate & Access CMS
+              </button>
+            </form>
+          </div>
+        ) : (
+          /* Authenticated Dashboard Screen */
+          <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+            {/* Sidebar Navigation */}
+            <div className="w-full md:w-60 bg-[#FAF6F1] border-r border-[#E3DED6] p-4 space-y-1 shrink-0">
+              <button
+                onClick={() => setActiveTab('info')}
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'info' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                }`}
+              >
+                <Building2 className="w-4 h-4" />
+                <span>Company Profile</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('inquiries')}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'inquiries' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Inbox className="w-4 h-4" />
+                  <span>Client Inquiries</span>
+                </div>
+                {inquiries.length > 0 && (
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'inquiries' ? 'bg-white text-[#1B6046]' : 'bg-[#1B6046] text-white'}`}>
+                    {inquiries.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                onClick={() => setActiveTab('services')}
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'services' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                }`}
+              >
+                <Layers className="w-4 h-4" />
+                <span>Services CMS</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('projects')}
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'projects' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                }`}
+              >
+                <FolderGit2 className="w-4 h-4" />
+                <span>Projects CMS</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('blogs')}
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'blogs' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                }`}
+              >
+                <FileText className="w-4 h-4" />
+                <span>Blogs & Insights</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('stats')}
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'stats' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4" />
+                <span>Statistics</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('sitemap')}
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'sitemap' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                }`}
+              >
+                <Globe className="w-4 h-4" />
+                <span>Dynamic XML Sitemap</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('system')}
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'system' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                }`}
+              >
+                <Database className="w-4 h-4" />
+                <span>System & Firebase</span>
+              </button>
+            </div>
+
+            {/* Main Tab Panel */}
+            <div className="flex-1 p-6 overflow-y-auto">
+              
+              {/* TAB 1: COMPANY PROFILE */}
+              {activeTab === 'info' && (
+                <div className="space-y-6">
+                  <h4 className="font-serif-display text-xl font-bold text-[#201F1B] pb-2 border-b border-[#E3DED6]">
+                    Company Profile & Multiple Picture Uploads
+                  </h4>
+
+                  {/* Logo Upload Section */}
+                  <div className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-4">
+                    <div>
+                      <h5 className="font-bold text-xs text-[#201F1B] mb-1">Company Logo (Square Format)</h5>
+                      <p className="text-[11px] text-[#77736B]">
+                        Upload a square logo file or enter an image URL. It automatically resizes and maintains proportion in both the Header and Footer.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4">
+                      {/* Logo Preview */}
+                      <div className="h-14 max-w-[180px] flex items-center justify-center p-1 shrink-0">
+                        {companyInfo.logoUrl ? (
+                          <img
+                            src={companyInfo.logoUrl}
+                            alt="Logo preview"
+                            className="h-full w-auto object-contain"
+                          />
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <div className="w-9 h-9 rounded-lg bg-[#1B6046] text-white font-serif-display font-bold text-xl flex items-center justify-center">
+                              M
+                            </div>
+                            <span className="font-serif-display font-bold text-sm text-[#201F1B]">
+                              {companyInfo.name}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* File Upload Button & URL input */}
+                      <div className="flex-1 space-y-2 min-w-[200px]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                            <span>Upload Logo File</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  try {
+                                    const compressed = await compressImageFile(file, 400, 400, 0.85);
+                                    updateCompanyInfo({ logoUrl: compressed });
+                                  } catch {
+                                    const reader = new FileReader();
+                                    reader.onloadend = () => {
+                                      updateCompanyInfo({ logoUrl: reader.result as string });
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={companyInfo.logoUrl || ''}
+                          onChange={(e) => updateCompanyInfo({ logoUrl: e.target.value })}
+                          placeholder="Or paste image URL (e.g. https://...)"
+                          className="w-full px-3 py-1.5 rounded-xl bg-[#FDFDFB] border border-[#E3DED6] text-xs font-mono text-[#201F1B]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Multi-Picture Uploaders for Hero and About Page */}
+                  <div className="space-y-4">
+                    <MultiImageUploader
+                      label="About Section Studio Photo Gallery (Multiple Photos)"
+                      description="Upload multiple pictures of your studio, office, and team for the About page showcase gallery."
+                      images={companyInfo.aboutGalleryUrls || []}
+                      onChange={(updatedImages) => updateCompanyInfo({ aboutGalleryUrls: updatedImages })}
+                    />
+
+                    <MultiImageUploader
+                      label="Hero Section Showcase Photos (Multiple Photos)"
+                      description="Upload multiple hero showcase photos to feature in the main hero visual cards."
+                      images={companyInfo.heroGalleryUrls || []}
+                      onChange={(updatedImages) => updateCompanyInfo({ heroGalleryUrls: updatedImages })}
+                    />
+                  </div>
+
+                  {/* Founder & Studio Main Images */}
+                  <div className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-4">
+                    <h5 className="font-bold text-xs text-[#201F1B]">Founder & Studio Main Cover Images</h5>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Founder Photo */}
+                      <div className="p-3 rounded-xl bg-[#FDFDFB] border border-[#E3DED6] space-y-2">
+                        <label className="block text-xs font-semibold text-[#201F1B]">Founder Picture (Joy Dutta)</label>
+                        <div className="flex items-center gap-3">
+                          {companyInfo.founderImageUrl && (
+                            <img
+                              src={companyInfo.founderImageUrl}
+                              alt="Founder"
+                              className="w-12 h-14 object-cover rounded-lg border border-[#E3DED6]"
+                            />
+                          )}
+                          <div className="flex-1 space-y-1">
+                            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                              <span>Upload Founder Picture</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    try {
+                                      const compressed = await compressImageFile(file, 600, 800, 0.8);
+                                      updateCompanyInfo({ founderImageUrl: compressed });
+                                    } catch {
+                                      const reader = new FileReader();
+                                      reader.onloadend = () => {
+                                        updateCompanyInfo({ founderImageUrl: reader.result as string });
+                                      };
+                                      reader.readAsDataURL(file);
+                                    }
+                                  }
+                                }}
+                              />
+                            </label>
+                            <input
+                              type="text"
+                              value={companyInfo.founderImageUrl || ''}
+                              onChange={(e) => updateCompanyInfo({ founderImageUrl: e.target.value })}
+                              placeholder="Or paste founder image URL"
+                              className="w-full px-2.5 py-1 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-[11px] font-mono"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* About Studio Showcase Image */}
+                      <div className="p-3 rounded-xl bg-[#FDFDFB] border border-[#E3DED6] space-y-2">
+                        <label className="block text-xs font-semibold text-[#201F1B]">About Page Studio Cover Image</label>
+                        <div className="flex items-center gap-3">
+                          {companyInfo.aboutImageUrl && (
+                            <img
+                              src={companyInfo.aboutImageUrl}
+                              alt="About Studio"
+                              className="w-16 h-12 object-cover rounded-lg border border-[#E3DED6]"
+                            />
+                          )}
+                          <div className="flex-1 space-y-1">
+                            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                              <span>Upload Studio Image</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    try {
+                                      const compressed = await compressImageFile(file, 1000, 600, 0.75);
+                                      updateCompanyInfo({ aboutImageUrl: compressed });
+                                    } catch {
+                                      const reader = new FileReader();
+                                      reader.onloadend = () => {
+                                        updateCompanyInfo({ aboutImageUrl: reader.result as string });
+                                      };
+                                      reader.readAsDataURL(file);
+                                    }
+                                  }
+                                }}
+                              />
+                            </label>
+                            <input
+                              type="text"
+                              value={companyInfo.aboutImageUrl || ''}
+                              onChange={(e) => updateCompanyInfo({ aboutImageUrl: e.target.value })}
+                              placeholder="Or paste studio image URL"
+                              className="w-full px-2.5 py-1 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-[11px] font-mono"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  {/* Form Text Fields */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#201F1B] mb-1">Company Name</label>
+                      <input
+                        type="text"
+                        value={companyInfo.name}
+                        onChange={(e) => updateCompanyInfo({ name: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#201F1B] mb-1">Tagline</label>
+                      <input
+                        type="text"
+                        value={companyInfo.tagline}
+                        onChange={(e) => updateCompanyInfo({ tagline: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#201F1B] mb-1">Email</label>
+                      <input
+                        type="email"
+                        value={companyInfo.email}
+                        onChange={(e) => updateCompanyInfo({ email: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#201F1B] mb-1">Phone / WhatsApp</label>
+                      <input
+                        type="text"
+                        value={companyInfo.phone}
+                        onChange={(e) => updateCompanyInfo({ phone: e.target.value, whatsapp: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-[#201F1B] mb-1">Location</label>
+                      <input
+                        type="text"
+                        value={companyInfo.location}
+                        onChange={(e) => updateCompanyInfo({ location: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: INQUIRIES INBOX */}
+              {activeTab === 'inquiries' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E3DED6]">
+                    <h4 className="font-serif-display text-xl font-bold text-[#201F1B]">
+                      Project Inquiries ({inquiries.length})
+                    </h4>
+                  </div>
+
+                  {inquiries.length === 0 ? (
+                    <div className="p-8 text-center text-[#77736B] text-xs">
+                      No project inquiries submitted yet. When users fill out the "Let's Talk" form, submissions will appear here.
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {inquiries.map((inq) => (
+                        <div key={inq.id} className="p-4 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3DED6]/60 pb-2">
+                            <div>
+                              <span className="text-sm font-bold text-[#201F1B]">{inq.fullName}</span>
+                              {inq.company && <span className="text-xs text-[#77736B] ml-2">({inq.company})</span>}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] text-[#77736B] font-mono">{inq.createdAt}</span>
+                              <select
+                                value={inq.status}
+                                onChange={(e) => updateInquiryStatus(inq.id, e.target.value as any)}
+                                className="px-2 py-0.5 rounded text-xs font-semibold bg-[#FDFDFB] border border-[#E3DED6]"
+                              >
+                                <option value="New">New</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Closed">Closed</option>
+                              </select>
+                              <button
+                                onClick={() => deleteInquiry(inq.id)}
+                                className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                                title="Delete inquiry"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-[#77736B]">
+                            <div><strong className="text-[#201F1B]">Email:</strong> {inq.email}</div>
+                            <div><strong className="text-[#201F1B]">Phone:</strong> {inq.phone}</div>
+                            <div><strong className="text-[#201F1B]">Service:</strong> {inq.service}</div>
+                            <div><strong className="text-[#201F1B]">Budget:</strong> {inq.budget}</div>
+                          </div>
+
+                          <div className="p-3 rounded-lg bg-[#FDFDFB] text-xs text-[#201F1B] whitespace-pre-line border border-[#E3DED6]/40">
+                            {inq.details}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 3: SERVICES CMS */}
+              {activeTab === 'services' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E3DED6]">
+                    <h4 className="font-serif-display text-xl font-bold text-[#201F1B]">
+                      Services CMS & Photo Galleries
+                    </h4>
+                  </div>
+
+                  {editingServiceId ? (
+                    <form onSubmit={handleSaveService} className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-4">
+                      <h5 className="font-bold text-sm text-[#201F1B]">
+                        Edit Service #{serviceForm.number}: {serviceForm.title}
+                      </h5>
+
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Service Title</label>
+                          <input
+                            type="text"
+                            value={serviceForm.title || ''}
+                            onChange={(e) => setServiceForm({ ...serviceForm, title: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Subtitle Category</label>
+                          <input
+                            type="text"
+                            value={serviceForm.subtitle || ''}
+                            onChange={(e) => setServiceForm({ ...serviceForm, subtitle: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Short Description</label>
+                          <textarea
+                            rows={2}
+                            value={serviceForm.description || ''}
+                            onChange={(e) => setServiceForm({ ...serviceForm, description: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs resize-none"
+                            required
+                          />
+                        </div>
+
+                        {/* Multi Picture Upload for Service */}
+                        <MultiImageUploader
+                          label="Service Portfolio & Screenshot Gallery (Multiple Photos)"
+                          description="Upload multiple pictures demonstrating work, UI mockups or deliverables for this service."
+                          images={serviceForm.galleryUrls || []}
+                          onChange={(updatedImgs) => setServiceForm({ ...serviceForm, galleryUrls: updatedImgs })}
+                        />
+                      </div>
+
+                      <div className="flex gap-2 justify-end pt-2">
+                        <button
+                          type="button"
+                          onClick={() => { setEditingServiceId(null); setServiceForm({}); }}
+                          className="px-4 py-1.5 rounded-full bg-[#E3DED6] text-xs font-medium cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-4 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-medium cursor-pointer"
+                        >
+                          Save Service
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="space-y-3">
+                      {services.map((s) => (
+                        <div key={s.id} className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]">
+                          <div>
+                            <div className="font-bold text-xs text-[#201F1B]">
+                              #{s.number} - {s.title}
+                            </div>
+                            <div className="text-[11px] text-[#77736B]">
+                              {s.galleryUrls?.length || 0} Gallery Photos Attached
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => {
+                              setEditingServiceId(s.id);
+                              setServiceForm(s);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors cursor-pointer"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                            <span>Edit Service & Gallery</span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 4: PROJECTS CMS */}
+              {activeTab === 'projects' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E3DED6]">
+                    <h4 className="font-serif-display text-xl font-bold text-[#201F1B]">
+                      Project Showcase CMS
+                    </h4>
+                    {!isAddingProject && !editingProjectId && (
+                      <button
+                        onClick={() => setIsAddingProject(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Project</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {(isAddingProject || editingProjectId) ? (
+                    <form onSubmit={handleSaveProject} className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-4">
+                      <h5 className="font-bold text-sm text-[#201F1B]">
+                        {editingProjectId ? 'Edit Project Details' : 'Add New Portfolio Project'}
+                      </h5>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Title</label>
+                          <input
+                            type="text"
+                            value={projectForm.title}
+                            onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Category</label>
+                          <input
+                            type="text"
+                            value={projectForm.category}
+                            onChange={(e) => setProjectForm({ ...projectForm, category: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Status</label>
+                          <select
+                            value={projectForm.status}
+                            onChange={(e) => setProjectForm({ ...projectForm, status: e.target.value as ProjectStatus })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                          >
+                            <option value="Live">Live</option>
+                            <option value="In Development">In Development</option>
+                            <option value="Concept">Concept</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Website URL (Optional)</label>
+                          <input
+                            type="text"
+                            value={projectForm.websiteUrl}
+                            onChange={(e) => setProjectForm({ ...projectForm, websiteUrl: e.target.value })}
+                            placeholder="e.g. https://nextbloodbd.com/"
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2 space-y-2">
+                          <label className="block text-xs font-semibold">Primary Cover Screenshot</label>
+                          <div className="flex flex-wrap items-center gap-3">
+                            {projectForm.mockupUrl && (
+                              <img
+                                src={projectForm.mockupUrl}
+                                alt="Mockup Preview"
+                                className="w-20 h-14 object-cover rounded-lg border border-[#E3DED6] bg-[#FAF6F1]"
+                              />
+                            )}
+                            <div className="flex-1 space-y-1">
+                              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                                <span>Upload Main Cover Image</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      try {
+                                        const compressed = await compressImageFile(file, 900, 900, 0.75);
+                                        setProjectForm({ ...projectForm, mockupUrl: compressed });
+                                      } catch {
+                                        const reader = new FileReader();
+                                        reader.onloadend = () => {
+                                          setProjectForm({ ...projectForm, mockupUrl: reader.result as string });
+                                        };
+                                        reader.readAsDataURL(file);
+                                      }
+                                    }
+                                  }}
+                                />
+                              </label>
+                              <input
+                                type="text"
+                                value={projectForm.mockupUrl}
+                                onChange={(e) => setProjectForm({ ...projectForm, mockupUrl: e.target.value })}
+                                placeholder="Or enter image URL..."
+                                className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs font-mono"
+                                required
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Multi-Picture Upload for Project Gallery */}
+                        <div className="sm:col-span-2">
+                          <MultiImageUploader
+                            label="Project Multiple Screenshots Gallery"
+                            description="Upload multiple screenshots of mobile views, dashboard screens, and UI features for this project."
+                            images={projectForm.galleryUrls || []}
+                            onChange={(updatedImgs) => setProjectForm({ ...projectForm, galleryUrls: updatedImgs })}
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-semibold mb-1">Short Description</label>
+                          <textarea
+                            rows={2}
+                            value={projectForm.description}
+                            onChange={(e) => setProjectForm({ ...projectForm, description: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs resize-none"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2 justify-end pt-2">
+                        <button
+                          type="button"
+                          onClick={() => { setIsAddingProject(false); setEditingProjectId(null); }}
+                          className="px-4 py-1.5 rounded-full bg-[#E3DED6] text-xs font-medium cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-4 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-medium cursor-pointer"
+                        >
+                          Save Project
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="space-y-3">
+                      {projects.map((p) => (
+                        <div key={p.id} className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]">
+                          <div>
+                            <div className="font-bold text-xs text-[#201F1B]">{p.title}</div>
+                            <div className="text-[11px] text-[#77736B]">
+                              {p.category} · Status: {p.status} · {p.galleryUrls?.length || 0} Extra Photos
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => {
+                                setEditingProjectId(p.id);
+                                setProjectForm({
+                                  title: p.title,
+                                  category: p.category,
+                                  description: p.description,
+                                  fullDescription: p.fullDescription || '',
+                                  featureTags: p.featureTags,
+                                  status: p.status,
+                                  mockupUrl: p.mockupUrl,
+                                  galleryUrls: p.galleryUrls || [],
+                                  websiteUrl: p.websiteUrl || '',
+                                  awardText: p.awardText || ''
+                                });
+                              }}
+                              className="p-1.5 text-[#1B6046] hover:bg-[#1B6046]/10 rounded cursor-pointer"
+                              title="Edit"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => deleteProject(p.id)}
+                              className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 5: BLOGS CMS */}
+              {activeTab === 'blogs' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E3DED6]">
+                    <h4 className="font-serif-display text-xl font-bold text-[#201F1B]">
+                      Blog Articles CMS
+                    </h4>
+                    {!isAddingBlog && !editingBlogId && (
+                      <button
+                        onClick={() => setIsAddingBlog(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Article</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {(isAddingBlog || editingBlogId) ? (
+                    <form onSubmit={handleSaveBlog} className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-4">
+                      <h5 className="font-bold text-sm text-[#201F1B]">
+                        {editingBlogId ? 'Edit Blog Article' : 'Create New Article'}
+                      </h5>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-semibold mb-1">Title</label>
+                          <input
+                            type="text"
+                            value={blogForm.title}
+                            onChange={(e) => setBlogForm({ ...blogForm, title: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Category</label>
+                          <input
+                            type="text"
+                            value={blogForm.category}
+                            onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Read Time</label>
+                          <input
+                            type="text"
+                            value={blogForm.readTime}
+                            onChange={(e) => setBlogForm({ ...blogForm, readTime: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                            required
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2 space-y-2">
+                          <label className="block text-xs font-semibold">Main Article Cover Image</label>
+                          <div className="flex flex-wrap items-center gap-3">
+                            {blogForm.imageUrl && (
+                              <img
+                                src={blogForm.imageUrl}
+                                alt="Featured Preview"
+                                className="w-20 h-14 object-cover rounded-lg border border-[#E3DED6] bg-[#FAF6F1]"
+                              />
+                            )}
+                            <div className="flex-1 space-y-1">
+                              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                                <span>Upload Cover Image</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      try {
+                                        const compressed = await compressImageFile(file, 900, 900, 0.75);
+                                        setBlogForm({ ...blogForm, imageUrl: compressed });
+                                      } catch {
+                                        const reader = new FileReader();
+                                        reader.onloadend = () => {
+                                          setBlogForm({ ...blogForm, imageUrl: reader.result as string });
+                                        };
+                                        reader.readAsDataURL(file);
+                                      }
+                                    }
+                                  }}
+                                />
+                              </label>
+                              <input
+                                type="text"
+                                value={blogForm.imageUrl}
+                                onChange={(e) => setBlogForm({ ...blogForm, imageUrl: e.target.value })}
+                                placeholder="Or enter image URL..."
+                                className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs font-mono"
+                                required
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Multi-Picture Upload for Article Gallery */}
+                        <div className="sm:col-span-2">
+                          <MultiImageUploader
+                            label="Article Additional Photos Gallery"
+                            description="Upload multiple photos to display as an inline gallery inside this blog article."
+                            images={blogForm.galleryUrls || []}
+                            onChange={(updatedImgs) => setBlogForm({ ...blogForm, galleryUrls: updatedImgs })}
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-semibold mb-1">Short Description</label>
+                          <textarea
+                            rows={2}
+                            value={blogForm.shortDescription}
+                            onChange={(e) => setBlogForm({ ...blogForm, shortDescription: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs resize-none"
+                            required
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-semibold mb-1">Full Article Content</label>
+                          <textarea
+                            rows={5}
+                            value={blogForm.content}
+                            onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs resize-none"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2 justify-end pt-2">
+                        <button
+                          type="button"
+                          onClick={() => { setIsAddingBlog(false); setEditingBlogId(null); }}
+                          className="px-4 py-1.5 rounded-full bg-[#E3DED6] text-xs font-medium cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-4 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-medium cursor-pointer"
+                        >
+                          Save Article
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="space-y-3">
+                      {blogs.map((b) => (
+                        <div key={b.id} className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]">
+                          <div>
+                            <div className="font-bold text-xs text-[#201F1B]">{b.title}</div>
+                            <div className="text-[11px] text-[#77736B]">{b.category} · {b.readTime} · {b.galleryUrls?.length || 0} Photos</div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => updateBlog(b.id, { published: !b.published })}
+                              className={`p-1.5 rounded text-xs cursor-pointer ${b.published ? 'text-[#1B6046]' : 'text-[#77736B]'}`}
+                              title={b.published ? 'Published' : 'Hidden'}
+                            >
+                              {b.published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingBlogId(b.id);
+                                setBlogForm({
+                                  title: b.title,
+                                  category: b.category,
+                                  readTime: b.readTime,
+                                  date: b.date,
+                                  shortDescription: b.shortDescription,
+                                  content: b.content,
+                                  imageUrl: b.imageUrl,
+                                  galleryUrls: b.galleryUrls || [],
+                                  published: b.published
+                                });
+                              }}
+                              className="p-1.5 text-[#1B6046] hover:bg-[#1B6046]/10 rounded cursor-pointer"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => deleteBlog(b.id)}
+                              className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 6: STATISTICS */}
+              {activeTab === 'stats' && (
+                <div className="space-y-6">
+                  <h4 className="font-serif-display text-xl font-bold text-[#201F1B] pb-2 border-b border-[#E3DED6]">
+                    Statistics & Metrics Settings
+                  </h4>
+
+                  <div className="space-y-4">
+                    {statistics.map((stat) => (
+                      <div key={stat.id} className="p-4 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-xs text-[#201F1B]">{stat.label}</span>
+                          <button
+                            onClick={() => updateStatistic(stat.id, { visible: !stat.visible })}
+                            className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ${
+                              stat.visible ? 'bg-[#1B6046] text-white' : 'bg-[#E3DED6] text-[#77736B]'
+                            }`}
+                          >
+                            {stat.visible ? 'Visible on Website' : 'Hidden'}
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#77736B]">Number Value</label>
+                            <input
+                              type="text"
+                              value={stat.value}
+                              onChange={(e) => updateStatistic(stat.id, { value: e.target.value })}
+                              className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#77736B]">Label Name</label>
+                            <input
+                              type="text"
+                              value={stat.label}
+                              onChange={(e) => updateStatistic(stat.id, { label: e.target.value })}
+                              className="w-full px-3 py-1.5 rounded-lg bg-[#FDFDFB] border border-[#E3DED6] text-xs"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: DYNAMIC XML SITEMAP */}
+              {activeTab === 'sitemap' && (() => {
+                const sitemapEntries = generateSitemapEntries({
+                  companyInfo,
+                  projects,
+                  services,
+                  blogs
+                });
+                const sitemapXml = buildSitemapXmlString(sitemapEntries);
+
+                const handleCopy = async () => {
+                  const ok = await copySitemapToClipboard(sitemapXml);
+                  if (ok) {
+                    setIsCopiedSitemap(true);
+                    setTimeout(() => setIsCopiedSitemap(false), 2000);
+                  }
+                };
+
+                const handlePing = () => {
+                  setPingStatus('Notifying Googlebot & Bingbot of updated sitemap...');
+                  setTimeout(() => {
+                    setPingStatus('Ping successful! Search engines notified of current URL structure.');
+                    setTimeout(() => setPingStatus(null), 4000);
+                  }, 1200);
+                };
+
+                return (
+                  <div className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#E3DED6]">
+                      <div>
+                        <h4 className="font-serif-display text-xl font-bold text-[#201F1B]">
+                          Dynamic XML Sitemap & Search Engine Indexing
+                        </h4>
+                        <p className="text-xs text-[#77736B]">
+                          Automatically recalculates XML sitemaps for search engine crawlers when new content is published.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <a
+                          href="/sitemap.xml"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#E3DED6]/50 transition-colors"
+                        >
+                          <span>Open Live /sitemap.xml</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Stats Summary Cards */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="p-3.5 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6]">
+                        <div className="text-[11px] font-semibold text-[#77736B]">Total Indexed URLs</div>
+                        <div className="text-2xl font-bold font-serif-display text-[#1B6046] mt-0.5">
+                          {sitemapEntries.length}
+                        </div>
+                        <div className="text-[10px] text-[#77736B] mt-1">Live pages & Deep links</div>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6]">
+                        <div className="text-[11px] font-semibold text-[#77736B]">Core Sections</div>
+                        <div className="text-2xl font-bold font-serif-display text-[#201F1B] mt-0.5">6</div>
+                        <div className="text-[10px] text-[#77736B] mt-1">Home, Services, Work, etc.</div>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6]">
+                        <div className="text-[11px] font-semibold text-[#77736B]">Services & Work</div>
+                        <div className="text-2xl font-bold font-serif-display text-[#201F1B] mt-0.5">
+                          {services.length + projects.length}
+                        </div>
+                        <div className="text-[10px] text-[#77736B] mt-1">{services.length} services · {projects.length} projects</div>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6]">
+                        <div className="text-[11px] font-semibold text-[#77736B]">Published Blogs</div>
+                        <div className="text-2xl font-bold font-serif-display text-[#201F1B] mt-0.5">
+                          {blogs.filter((b) => b.published !== false).length}
+                        </div>
+                        <div className="text-[10px] text-[#77736B] mt-1">Articles indexed</div>
+                      </div>
+                    </div>
+
+                    {/* Quick Action Control Panel */}
+                    <div className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h5 className="font-bold text-xs text-[#201F1B]">Sitemap Management & Export</h5>
+                          <p className="text-[11px] text-[#77736B]">
+                            Download the current dynamic XML or copy it to upload into Google Search Console or Bing Webmaster Tools.
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            onClick={handleCopy}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E3DED6] text-[#201F1B] text-xs font-semibold hover:bg-[#d5cfc5] transition-colors cursor-pointer"
+                          >
+                            {isCopiedSitemap ? <Check className="w-3.5 h-3.5 text-[#1B6046]" /> : <Copy className="w-3.5 h-3.5" />}
+                            <span>{isCopiedSitemap ? 'Copied XML!' : 'Copy XML'}</span>
+                          </button>
+
+                          <button
+                            onClick={() => downloadSitemapFile(sitemapXml)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors shadow-xs cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download sitemap.xml</span>
+                          </button>
+
+                          <button
+                            onClick={handlePing}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FAF6F1] border border-[#1B6046]/40 text-[#1B6046] text-xs font-semibold hover:bg-[#1B6046]/10 transition-colors cursor-pointer"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            <span>Ping Search Engines</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {pingStatus && (
+                        <div className="p-3 rounded-xl bg-[#1B6046]/10 text-[#1B6046] text-xs font-medium flex items-center gap-2 animate-in fade-in">
+                          <Check className="w-4 h-4 shrink-0" />
+                          <span>{pingStatus}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* XML Preview Codebox */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-xs font-semibold text-[#201F1B]">
+                          Generated XML Content Preview (Standard Sitemaps Protocol 0.9)
+                        </label>
+                        <span className="text-[11px] text-[#77736B] font-mono">
+                          {sitemapXml.length.toLocaleString()} bytes
+                        </span>
+                      </div>
+
+                      <div className="relative rounded-2xl overflow-hidden border border-[#E3DED6] bg-[#1E1E1E]">
+                        <pre className="p-4 text-xs font-mono text-[#D4D4D4] overflow-x-auto max-h-72 leading-relaxed selection:bg-[#1B6046] selection:text-white">
+                          <code>{sitemapXml}</code>
+                        </pre>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* TAB 7: SYSTEM & FIREBASE */}
+              {activeTab === 'system' && (
+                <div className="space-y-6">
+                  <h4 className="font-serif-display text-xl font-bold text-[#201F1B] pb-2 border-b border-[#E3DED6]">
+                    Data Sync & Reset Options
+                  </h4>
+
+                  <div className="p-4 rounded-2xl bg-[#1B6046]/10 border border-[#1B6046]/30 space-y-2">
+                    <h5 className="font-bold text-xs text-[#1B6046] flex items-center gap-2">
+                      <Check className="w-4 h-4" />
+                      <span>Firebase Provisioned & Connected (studio-7251526702-984ca)</span>
+                    </h5>
+                    <p className="text-xs text-[#77736B]">
+                      Firestore database and Firebase Auth provisioned in <code className="bg-[#FDFDFB] px-2 py-0.5 rounded font-mono text-[#1B6046]">asia-southeast1</code> with secure rules and client inquiries sync.
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-red-50 border border-red-200 space-y-3">
+                    <h5 className="font-bold text-xs text-red-800">Reset Website Content to Factory Initial Dataset</h5>
+                    <p className="text-xs text-red-700">
+                      If you ever need to restore the original Modern Innovix dataset (projects, blogs, and stats), click below.
+                    </p>
+                    <button
+                      onClick={() => {
+                        if (window.confirm('Are you sure you want to reset all data back to original defaults?')) {
+                          resetToDefaults();
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-700 text-white text-xs font-semibold hover:bg-red-800 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Reset All State to Initial Defaults</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,147 @@
+import React from 'react';
+import { useData } from '../context/DataContext';
+import {
+  Code2,
+  Globe,
+  Layout,
+  Sparkles,
+  Megaphone,
+  Search,
+  Palette,
+  ArrowRight
+} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { FadeIn, StaggerContainer, StaggerItem } from './AnimatedSection';
+
+export const ServicesSection: React.FC = () => {
+  const { services, setActiveServiceModal } = useData();
+
+  const getIcon = (iconName: string) => {
+    switch (iconName) {
+      case 'Code2':
+        return <Code2 className="w-6 h-6 text-[#1B6046]" />;
+      case 'Globe':
+        return <Globe className="w-6 h-6 text-[#1B6046]" />;
+      case 'Layout':
+        return <Layout className="w-6 h-6 text-[#1B6046]" />;
+      case 'Sparkles':
+        return <Sparkles className="w-6 h-6 text-[#1B6046]" />;
+      case 'Megaphone':
+        return <Megaphone className="w-6 h-6 text-[#1B6046]" />;
+      case 'Search':
+        return <Search className="w-6 h-6 text-[#1B6046]" />;
+      case 'Palette':
+        return <Palette className="w-6 h-6 text-[#1B6046]" />;
+      default:
+        return <Code2 className="w-6 h-6 text-[#1B6046]" />;
+    }
+  };
+
+  return (
+    <section id="services" className="py-16 md:py-24 bg-[#FAF6F1] border-t border-[#E3DED6]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Section Header */}
+        <FadeIn direction="up">
+          <div className="mb-16">
+            <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-3">
+              02 — WHAT WE DO
+            </div>
+            <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight mb-4">
+              Digital solutions, built around <span className="font-serif-display italic text-[#1B6046]">your needs.</span>
+            </h2>
+            <p className="text-base sm:text-lg text-[#77736B] max-w-2xl">
+              We combine technology, creativity and practical thinking to help businesses grow and succeed in the digital world.
+            </p>
+          </div>
+        </FadeIn>
+
+        {/* Services Bento Grid */}
+        <StaggerContainer staggerDelay={0.12} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          {services.map((service) => (
+            <StaggerItem key={service.id}>
+              <motion.div
+                whileHover={{
+                  y: -6,
+                  scale: 1.01,
+                  boxShadow: '0 20px 30px -10px rgba(27, 96, 70, 0.12)',
+                  borderColor: '#1B6046',
+                }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl p-7 flex flex-col justify-between h-full transition-colors duration-300 group cursor-pointer"
+                onClick={() => setActiveServiceModal(service)}
+              >
+                <div>
+                  {/* Top Number & Icon */}
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="font-serif-display text-2xl font-bold text-[#1B6046]">
+                      {service.number}
+                    </span>
+                    <motion.div 
+                      whileHover={{ rotate: 8, scale: 1.15 }}
+                      className="w-12 h-12 rounded-xl bg-[#1B6046]/10 flex items-center justify-center transition-transform"
+                    >
+                      {getIcon(service.iconName)}
+                    </motion.div>
+                  </div>
+
+                  {/* Subtitle / Category Badge */}
+                  {service.subtitle && (
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#1B6046] font-semibold mb-2">
+                      {service.subtitle}
+                    </div>
+                  )}
+
+                  {/* Title */}
+                  <h3 className="font-serif-display text-2xl font-bold text-[#201F1B] mb-3 group-hover:text-[#1B6046] transition-colors leading-tight">
+                    {service.title}
+                  </h3>
+
+                  {/* Short Description */}
+                  <p className="text-sm text-[#77736B] leading-relaxed mb-6">
+                    {service.description}
+                  </p>
+
+                  {/* Key Deliverables Highlights */}
+                  {service.features && service.features.length > 0 && (
+                    <div className="mb-6 space-y-1.5">
+                      <div className="text-[10px] uppercase font-mono tracking-wider font-bold text-[#77736B]">Key Deliverables</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {service.features.slice(0, 3).map((feat, idx) => (
+                          <span key={idx} className="px-2.5 py-1 rounded-md bg-[#FAF6F1] border border-[#E3DED6] text-[11px] font-medium text-[#201F1B]">
+                            {feat}
+                          </span>
+                        ))}
+                        {service.features.length > 3 && (
+                          <span className="px-2 py-1 rounded-md bg-[#FAF6F1] border border-[#E3DED6] text-[11px] font-medium text-[#1B6046]">
+                            +{service.features.length - 3} more
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Card Footer: Timeline & Learn More Action */}
+                <div className="pt-4 border-t border-[#E3DED6]/60 space-y-3">
+                  {service.estimatedTimeline && (
+                    <div className="text-[11px] font-mono text-[#77736B] flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#1B6046]"></span>
+                      <span>{service.estimatedTimeline}</span>
+                    </div>
+                  )}
+
+                  <div className="inline-flex items-center justify-between text-xs font-semibold text-[#1B6046] group-hover:text-[#164e38] transition-colors w-full group/btn pt-1">
+                    <span>Explore Full Service Details</span>
+                    <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform" />
+                  </div>
+                </div>
+              </motion.div>
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
+
+      </div>
+    </section>
+  );
+};

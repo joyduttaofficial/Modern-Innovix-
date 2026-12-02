@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "users": {
+      "title": "Users",
+      "description": "User profiles and role management",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "inquiries": {
+      "title": "Project Inquiries",
+      "description": "Submitted project inquiry form requests",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "company": { "type": "string" },
+        "service": { "type": "string" },
+        "budget": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Closed"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["fullName", "email", "service", "details", "createdAt"]
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Portfolio projects showcase",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "fullDescription": { "type": "string" },
+        "featureTags": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string" },
+        "mockupUrl": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "appStoreUrl": { "type": "string" },
+        "playStoreUrl": { "type": "string" }
+      },
+      "required": ["title", "category", "description"]
+    },
+    "site_settings": {
+      "title": "Site Settings",
+      "description": "Global website branding, logo, company info, and hero text settings",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "tagline": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "location": { "type": "string" },
+        "heroHeadline": { "type": "string" },
+        "heroSubheadline": { "type": "string" },
+        "founderName": { "type": "string" },
+        "founderTitle": { "type": "string" },
+        "founderImageUrl": { "type": "string" },
+        "aboutImageUrl": { "type": "string" }
+      }
+    },
+    "blog_posts": {
+      "title": "Blog Posts",
+      "description": "Company articles and blog posts",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "readTime": { "type": "string" },
+        "date": { "type": "string" },
+        "shortDescription": { "type": "string" },
+        "content": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "published": { "type": "boolean" }
+      },
+      "required": ["title", "shortDescription", "content"]
+    },
+    "newsletter_subscribers": {
+      "title": "Newsletter Subscribers",
+      "description": "Email subscribers signed up via the website footer newsletter form",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Subscriber email address"
+        },
+        "subscribedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of subscription"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Signup origin component"
+        }
+      },
+      "required": ["email", "subscribedAt"]
+    }
+  },
+  "firestore": {
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/newsletter_subscribers" },
+      "description": "Publicly writable (create-only, validated) newsletter subscriber emails; admin-only read and delete."
+    },
+    "rules": "firestore.rules"
+  }
+}

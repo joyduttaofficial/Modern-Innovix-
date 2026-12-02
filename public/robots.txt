@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://moderninnovix.com/sitemap.xml
