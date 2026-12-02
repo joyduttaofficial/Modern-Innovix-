@@ -68,7 +68,7 @@ export const TechCanvas: React.FC = () => {
 
     const drawGrid = () => {
       const gridSize = 40;
-      ctx.strokeStyle = 'rgba(27, 96, 70, 0.04)';
+      ctx.strokeStyle = 'rgba(39, 60, 139, 0.04)';
       ctx.lineWidth = 1;
 
       for (let x = 0; x < width; x += gridSize) {
@@ -118,7 +118,7 @@ export const TechCanvas: React.FC = () => {
         // Draw particle
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(27, 96, 70, ${p.baseAlpha})`;
+        ctx.fillStyle = `rgba(39, 60, 139, ${p.baseAlpha})`;
         ctx.fill();
 
         // Connect nearby particles
@@ -133,7 +133,7 @@ export const TechCanvas: React.FC = () => {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(27, 96, 70, ${alpha})`;
+            ctx.strokeStyle = `rgba(39, 60, 139, ${alpha})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }

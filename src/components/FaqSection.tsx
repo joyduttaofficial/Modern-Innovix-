@@ -19,11 +19,11 @@ export const FaqSection: React.FC = () => {
         {/* Section Header */}
         <FadeIn direction="up">
           <div className="text-center mb-16">
-            <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-3">
+            <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
               05 — FAQ
             </div>
             <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight mb-4">
-              Questions, <span className="font-serif-display italic text-[#1B6046]">answered.</span>
+              Questions, <span className="font-serif-display italic text-[#273C8B]">answered.</span>
             </h2>
             <p className="text-base sm:text-lg text-[#77736B]">
               Everything you need to know about working with Modern Innovix.
@@ -38,20 +38,20 @@ export const FaqSection: React.FC = () => {
 
             return (
               <StaggerItem key={faq.id}>
-                <div className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl overflow-hidden transition-colors duration-200 hover:border-[#1B6046]/50">
+                <div className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl overflow-hidden transition-colors duration-200 hover:border-[#273C8B]/50">
                   <button
                     onClick={() => toggleFaq(faq.id)}
-                    className="w-full text-left p-6 flex items-center justify-between gap-4 font-serif-display text-lg sm:text-xl font-bold text-[#201F1B] hover:text-[#1B6046] transition-colors cursor-pointer"
+                    className="w-full text-left p-6 flex items-center justify-between gap-4 font-serif-display text-lg sm:text-xl font-bold text-[#201F1B] hover:text-[#273C8B] transition-colors cursor-pointer"
                   >
                     <span className="flex items-center gap-3">
-                      <HelpCircle className="w-5 h-5 text-[#1B6046] shrink-0" />
+                      <HelpCircle className="w-5 h-5 text-[#273C8B] shrink-0" />
                       <span>{faq.question}</span>
                     </span>
                     <motion.div
                       animate={{ rotate: isOpen ? 180 : 0 }}
                       transition={{ duration: 0.25, ease: 'easeOut' }}
                       className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300 ${
-                        isOpen ? 'bg-[#1B6046] text-white' : 'bg-[#1B6046]/10 text-[#1B6046]'
+                        isOpen ? 'bg-[#273C8B] text-white' : 'bg-[#273C8B]/10 text-[#273C8B]'
                       }`}
                     >
                       <ChevronDown className="w-4 h-4" />

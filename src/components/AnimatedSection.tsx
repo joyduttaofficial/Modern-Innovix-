@@ -134,7 +134,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({ children, className = '', 
       whileHover={{
         y: -5,
         scale: 1.015,
-        boxShadow: '0 20px 30px -10px rgba(27, 96, 70, 0.12)',
+        boxShadow: '0 20px 30px -10px rgba(39, 60, 139, 0.14)',
       }}
       whileTap={{ scale: 0.985 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}

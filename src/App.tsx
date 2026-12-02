@@ -93,7 +93,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <DataProvider>
         <SeoHead />
-        <div className="min-h-screen bg-[#FAF6F1] text-[#201F1B] flex flex-col font-sans selection:bg-[#1B6046] selection:text-white">
+        <div className="min-h-screen bg-[#FAF6F1] text-[#201F1B] flex flex-col font-sans selection:bg-[#273C8B] selection:text-white">
           <Header />
           <MainContent />
           <Footer />

@@ -24,11 +24,11 @@ export const SelectedWork: React.FC = () => {
         {/* Section Header */}
         <FadeIn direction="up">
           <div className="mb-16">
-            <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-3">
+            <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
               01 — SELECTED WORK
             </div>
             <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight mb-4">
-              Projects we bring to <span className="font-serif-display italic text-[#1B6046]">life.</span>
+              Projects we bring to <span className="font-serif-display italic text-[#273C8B]">life.</span>
             </h2>
             <p className="text-base sm:text-lg text-[#77736B] max-w-2xl">
               From innovative AI-powered platforms to practical business solutions, explore the digital products and experiences built by Modern Innovix.
@@ -52,7 +52,7 @@ export const SelectedWork: React.FC = () => {
                     }`}
                   >
                     <motion.div 
-                      whileHover={{ y: -6, boxShadow: '0 25px 40px -15px rgba(27, 96, 70, 0.15)' }}
+                      whileHover={{ y: -6, boxShadow: '0 25px 40px -15px rgba(39, 60, 139, 0.15)' }}
                       transition={{ duration: 0.3, ease: 'easeOut' }}
                       className="rounded-2xl border border-[#E3DED6] bg-[#FDFDFB] shadow-xs overflow-hidden group transition-all duration-300 cursor-pointer"
                       onClick={() => setActiveProjectModal(project)}
@@ -62,10 +62,10 @@ export const SelectedWork: React.FC = () => {
                         <div className="flex items-center gap-1.5">
                           <div className="w-3 h-3 rounded-full bg-[#FF5F56]/80" />
                           <div className="w-3 h-3 rounded-full bg-[#FFBD2E]/80" />
-                          <div className="w-3 h-3 rounded-full bg-[#27C93F]/80" />
+                          <div className="w-3 h-3 rounded-full bg-[#273C8B]/80" />
                         </div>
                         <div className="flex-1 bg-[#FDFDFB] border border-[#E3DED6] rounded-md px-3 py-1 text-xs text-[#77736B] font-mono text-center truncate max-w-md mx-auto flex items-center justify-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-[#1B6046]"></span>
+                          <span className="w-2 h-2 rounded-full bg-[#273C8B]"></span>
                           {getDomainFromUrl(project.websiteUrl || `${project.title.toLowerCase().replace(/\s+/g, '')}.com`)}
                         </div>
                       </div>
@@ -89,7 +89,7 @@ export const SelectedWork: React.FC = () => {
                               e.stopPropagation();
                               setActiveProjectModal(project);
                             }}
-                            className="px-5 py-2.5 rounded-full bg-[#1B6046] text-white font-medium text-sm shadow-md flex items-center gap-2 transform translate-y-2 group-hover:translate-y-0 transition-all"
+                            className="px-5 py-2.5 rounded-full bg-[#273C8B] text-white font-medium text-sm shadow-md flex items-center gap-2 transform translate-y-2 group-hover:translate-y-0 transition-all"
                           >
                             <span>Explore Details</span>
                             <ArrowUpRight className="w-4 h-4" />
@@ -111,7 +111,7 @@ export const SelectedWork: React.FC = () => {
                       <span
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
                           project.status === 'Live'
-                            ? 'bg-[#1B6046] text-white'
+                            ? 'bg-[#273C8B] text-white'
                             : project.status === 'In Development'
                             ? 'bg-[#FFBD2E]/20 text-[#8A6200]'
                             : 'bg-[#E3DED6] text-[#201F1B]'
@@ -132,7 +132,7 @@ export const SelectedWork: React.FC = () => {
 
                     {/* Award Text if available */}
                     {project.awardText && (
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1B6046]/10 text-[#1B6046] text-xs font-medium mb-4">
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#273C8B]/10 text-[#273C8B] text-xs font-medium mb-4">
                         <Trophy className="w-3.5 h-3.5" />
                         <span>{project.awardText}</span>
                       </div>
@@ -165,7 +165,7 @@ export const SelectedWork: React.FC = () => {
                           rel="noopener noreferrer"
                           whileHover={{ scale: 1.03 }}
                           whileTap={{ scale: 0.97 }}
-                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#1B6046] text-white text-sm font-medium hover:bg-[#164e38] transition-all shadow-2xs"
+                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#273C8B] text-white text-sm font-medium hover:bg-[#1E2F70] transition-all shadow-2xs"
                         >
                           <span>Visit live site</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -175,7 +175,7 @@ export const SelectedWork: React.FC = () => {
                           whileHover={{ scale: 1.03 }}
                           whileTap={{ scale: 0.97 }}
                           onClick={() => setActiveProjectModal(project)}
-                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#1B6046] text-white text-sm font-medium hover:bg-[#164e38] transition-all shadow-2xs"
+                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#273C8B] text-white text-sm font-medium hover:bg-[#1E2F70] transition-all shadow-2xs"
                         >
                           <span>Explore Project</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />

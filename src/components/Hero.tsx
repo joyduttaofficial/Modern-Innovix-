@@ -48,17 +48,17 @@ export const Hero: React.FC = () => {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Top Animated Green Category Label */}
+        {/* Top Animated Blue Category Label */}
         <FadeIn immediate direction="down" delay={0.05}>
           <motion.div
             whileHover={{ scale: 1.03 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1B6046]/20 bg-[#1B6046]/5 backdrop-blur-xs mb-8 shadow-2xs"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#273C8B]/20 bg-[#273C8B]/5 backdrop-blur-xs mb-8 shadow-2xs"
           >
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#1B6046] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#1B6046]"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#273C8B] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#273C8B]"></span>
             </span>
-            <span className="text-xs font-semibold tracking-wider text-[#1B6046] uppercase font-mono">
+            <span className="text-xs font-semibold tracking-wider text-[#273C8B] uppercase font-mono">
               SOFTWARE & DIGITAL SOLUTIONS — BANGLADESH, WORLDWIDE
             </span>
           </motion.div>
@@ -73,7 +73,7 @@ export const Hero: React.FC = () => {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, delay: 0.35, ease: [0.21, 0.47, 0.32, 0.98] }}
-                className="font-serif-display italic text-[#1B6046] font-normal block sm:inline relative"
+                className="font-serif-display italic text-[#273C8B] font-normal block sm:inline relative"
               >
                 {companyInfo.heroHighlightWord}
               </motion.span>
@@ -95,9 +95,9 @@ export const Hero: React.FC = () => {
                   e.preventDefault();
                   handleScroll('#contact');
                 }}
-                whileHover={{ scale: 1.04, boxShadow: '0 12px 24px -6px rgba(27, 96, 70, 0.35)' }}
+                whileHover={{ scale: 1.04, boxShadow: '0 12px 24px -6px rgba(39, 60, 139, 0.35)' }}
                 whileTap={{ scale: 0.96 }}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#1B6046] text-white font-medium text-base transition-all shadow-md active:scale-95 group"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#273C8B] text-white font-medium text-base transition-all shadow-md active:scale-95 group"
               >
                 <span>Start a Project</span>
                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
@@ -109,11 +109,11 @@ export const Hero: React.FC = () => {
                   e.preventDefault();
                   handleScroll('#projects');
                 }}
-                whileHover={{ scale: 1.03, backgroundColor: '#FAF6F1', borderColor: '#1B6046' }}
+                whileHover={{ scale: 1.03, backgroundColor: '#FAF6F1', borderColor: '#273C8B' }}
                 whileTap={{ scale: 0.96 }}
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#FDFDFB]/90 backdrop-blur-xs text-[#201F1B] border border-[#E3DED6] font-medium text-base transition-all active:scale-95 shadow-2xs"
               >
-                <Sparkles className="w-4 h-4 text-[#1B6046]" />
+                <Sparkles className="w-4 h-4 text-[#273C8B]" />
                 <span>Explore Our Work</span>
               </motion.a>
             </div>
@@ -139,7 +139,7 @@ export const Hero: React.FC = () => {
                   whileHover={{ x: 4 }}
                   className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/60 transition-all"
                 >
-                  <div className="w-5 h-5 rounded-full bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center shrink-0">
+                  <div className="w-5 h-5 rounded-full bg-[#273C8B]/10 text-[#273C8B] flex items-center justify-center shrink-0">
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </div>
                   <span className="text-sm font-medium text-[#201F1B]">
@@ -153,7 +153,7 @@ export const Hero: React.FC = () => {
           {/* Trophy Highlight Badge */}
           <StaggerItem className="lg:col-span-4 flex justify-start lg:justify-end">
             <HoverCard className="inline-flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#FDFDFB]/95 backdrop-blur-xs border border-[#E3DED6] shadow-2xs cursor-pointer">
-              <div className="p-2.5 rounded-xl bg-[#1B6046]/10 text-[#1B6046]">
+              <div className="p-2.5 rounded-xl bg-[#273C8B]/10 text-[#273C8B]">
                 <Trophy className="w-5 h-5" />
               </div>
               <div>

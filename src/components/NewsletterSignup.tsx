@@ -88,11 +88,11 @@ export const NewsletterSignup: React.FC = () => {
     <div className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl p-6 sm:p-8 mb-12">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         <div className="lg:col-span-6 space-y-2">
-          <div className="text-xs font-mono font-semibold uppercase tracking-widest text-[#1B6046]">
+          <div className="text-xs font-mono font-semibold uppercase tracking-widest text-[#273C8B]">
             Newsletter
           </div>
           <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#201F1B] tracking-tight">
-            Stay ahead on software &amp; <span className="italic text-[#1B6046] font-normal">AI insights.</span>
+            Stay ahead on software &amp; <span className="italic text-[#273C8B] font-normal">AI insights.</span>
           </h3>
           <p className="text-xs sm:text-sm text-[#77736B] leading-relaxed max-w-lg">
             Receive practical updates on custom software engineering, ERP automation, and new releases from Modern Innovix.
@@ -123,7 +123,7 @@ export const NewsletterSignup: React.FC = () => {
                   disabled={status === 'submitting'}
                   aria-invalid={status === 'error'}
                   aria-describedby={feedbackMessage ? 'footer-newsletter-feedback' : undefined}
-                  className="w-full h-11 pl-11 pr-4 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] placeholder:text-[#77736B]/70 focus:outline-hidden focus:border-[#1B6046] transition-colors disabled:opacity-60"
+                  className="w-full h-11 pl-11 pr-4 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] placeholder:text-[#77736B]/70 focus:outline-hidden focus:border-[#273C8B] transition-colors disabled:opacity-60"
                 />
               </div>
 
@@ -132,7 +132,7 @@ export const NewsletterSignup: React.FC = () => {
                 disabled={status === 'submitting'}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="h-11 px-6 rounded-full bg-[#1B6046] text-white text-sm font-medium hover:bg-[#164e38] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
+                className="h-11 px-6 rounded-full bg-[#273C8B] text-white text-sm font-medium hover:bg-[#164e38] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
               >
                 {status === 'submitting' ? (
                   <>
@@ -160,7 +160,7 @@ export const NewsletterSignup: React.FC = () => {
                   transition={{ duration: 0.2 }}
                   className={`flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-xl border ${
                     status === 'success'
-                      ? 'bg-[#1B6046]/10 border-[#1B6046]/25 text-[#1B6046]'
+                      ? 'bg-[#273C8B]/10 border-[#273C8B]/25 text-[#273C8B]'
                       : 'bg-red-50 border-red-200 text-red-700'
                   }`}
                 >

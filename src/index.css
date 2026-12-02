@@ -18,11 +18,11 @@
 }
 
 .bg-forest {
-  background-color: #1B6046;
+  background-color: #273C8B;
 }
 
 .text-forest {
-  color: #1B6046;
+  color: #273C8B;
 }
 
 .text-dark {
@@ -78,5 +78,5 @@ html {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #1B6046;
+  background: #273C8B;
 }

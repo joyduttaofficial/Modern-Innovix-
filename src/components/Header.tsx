@@ -58,7 +58,7 @@ export const Header: React.FC = () => {
             />
           ) : (
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#1B6046] flex items-center justify-center text-white font-serif-display font-bold text-lg shadow-xs group-hover:scale-105 transition-transform shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[#273C8B] flex items-center justify-center text-white font-serif-display font-bold text-lg shadow-xs group-hover:scale-105 transition-transform shrink-0">
                 M
               </div>
               <div className="flex flex-col">
@@ -83,8 +83,8 @@ export const Header: React.FC = () => {
                 onClick={() => handleNavClick(link.page)}
                 className={`text-sm font-medium transition-colors relative py-1 cursor-pointer ${
                   isActive
-                    ? 'text-[#1B6046] font-bold after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-[#1B6046]'
-                    : 'text-[#201F1B] hover:text-[#1B6046] after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-[#1B6046] hover:after:w-full after:transition-all'
+                    ? 'text-[#273C8B] font-bold after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-[#273C8B]'
+                    : 'text-[#201F1B] hover:text-[#273C8B] after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-[#273C8B] hover:after:w-full after:transition-all'
                 }`}
               >
                 {link.name}
@@ -97,7 +97,7 @@ export const Header: React.FC = () => {
         <div className="hidden sm:flex items-center gap-3">
           <button
             onClick={() => setIsAdminOpen(true)}
-            className="p-2 text-[#77736B] hover:text-[#1B6046] transition-colors rounded-full hover:bg-[#E3DED6]/50"
+            className="p-2 text-[#77736B] hover:text-[#273C8B] transition-colors rounded-full hover:bg-[#E3DED6]/50"
             title="Admin CMS Settings"
           >
             <Lock className="w-4 h-4" />
@@ -107,8 +107,8 @@ export const Header: React.FC = () => {
             onClick={() => handleNavClick('contact')}
             className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-xs hover:shadow-md active:scale-95 cursor-pointer ${
               currentPage === 'contact'
-                ? 'bg-[#164e38] text-white ring-2 ring-[#1B6046]'
-                : 'bg-[#1B6046] text-white hover:bg-[#164e38]'
+                ? 'bg-[#1E2F70] text-white ring-2 ring-[#273C8B]'
+                : 'bg-[#273C8B] text-white hover:bg-[#1E2F70]'
             }`}
           >
             <span>Start a Project</span>
@@ -120,13 +120,13 @@ export const Header: React.FC = () => {
         <div className="flex sm:hidden items-center gap-2">
           <button
             onClick={() => setIsAdminOpen(true)}
-            className="p-2 text-[#77736B] hover:text-[#1B6046] transition-colors"
+            className="p-2 text-[#77736B] hover:text-[#273C8B] transition-colors"
           >
             <Lock className="w-4 h-4" />
           </button>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[#201F1B] hover:text-[#1B6046] transition-colors"
+            className="p-2 text-[#201F1B] hover:text-[#273C8B] transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -143,7 +143,7 @@ export const Header: React.FC = () => {
                 key={link.name}
                 onClick={() => handleNavClick(link.page)}
                 className={`text-left text-base font-medium py-2 border-b border-[#E3DED6]/50 ${
-                  currentPage === link.page ? 'text-[#1B6046] font-bold' : 'text-[#201F1B]'
+                  currentPage === link.page ? 'text-[#273C8B] font-bold' : 'text-[#201F1B]'
                 }`}
               >
                 {link.name}
@@ -153,7 +153,7 @@ export const Header: React.FC = () => {
           <div className="pt-2">
             <button
               onClick={() => handleNavClick('contact')}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#1B6046] text-white font-medium text-sm shadow-xs"
+              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#273C8B] text-white font-medium text-sm shadow-xs"
             >
               <span>Start a Project</span>
               <ArrowUpRight className="w-4 h-4" />

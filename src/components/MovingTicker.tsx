@@ -24,7 +24,7 @@ export const MovingTicker: React.FC = () => {
             <span className="text-xs sm:text-sm font-semibold tracking-widest text-[#201F1B] uppercase font-mono">
               {item}
             </span>
-            <Sparkles className="w-3.5 h-3.5 text-[#1B6046] fill-[#1B6046]/30 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-[#273C8B] fill-[#273C8B]/30 shrink-0" />
           </div>
         ))}
       </div>

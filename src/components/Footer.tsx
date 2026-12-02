@@ -30,7 +30,7 @@ export const Footer: React.FC = () => {
                 />
               ) : (
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#1B6046] flex items-center justify-center text-white font-serif-display font-bold text-lg shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#273C8B] flex items-center justify-center text-white font-serif-display font-bold text-lg shrink-0">
                     M
                   </div>
                   <span className="font-serif-display text-2xl font-bold tracking-tight text-[#201F1B]">
@@ -40,7 +40,7 @@ export const Footer: React.FC = () => {
               )}
             </div>
             
-            <p className="text-base font-serif-display italic text-[#1B6046] font-normal">
+            <p className="text-base font-serif-display italic text-[#273C8B] font-normal">
               "{companyInfo.tagline}"
             </p>
 
@@ -55,12 +55,12 @@ export const Footer: React.FC = () => {
               Services
             </h4>
             <ul className="space-y-2 text-xs text-[#77736B]">
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Custom Software Development</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Website Development</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#1B6046] transition-colors cursor-pointer">WordPress & E-Commerce</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#1B6046] transition-colors cursor-pointer">AI Solutions & Agentic LLMs</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Digital Marketing & SEO</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Graphic Design & Branding</button></li>
+              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Custom Software Development</button></li>
+              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Website Development</button></li>
+              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">WordPress & E-Commerce</button></li>
+              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">AI Solutions & Agentic LLMs</button></li>
+              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Digital Marketing & SEO</button></li>
+              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Graphic Design & Branding</button></li>
             </ul>
           </div>
 
@@ -70,12 +70,12 @@ export const Footer: React.FC = () => {
               Company
             </h4>
             <ul className="space-y-2 text-xs text-[#77736B]">
-              <li><button onClick={() => setCurrentPage('home')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Home</button></li>
-              <li><button onClick={() => setCurrentPage('projects')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Projects</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Services</button></li>
-              <li><button onClick={() => setCurrentPage('about')} className="hover:text-[#1B6046] transition-colors cursor-pointer">About Us</button></li>
-              <li><button onClick={() => setCurrentPage('blogs')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Blogs & Insights</button></li>
-              <li><button onClick={() => setCurrentPage('contact')} className="hover:text-[#1B6046] transition-colors cursor-pointer">Contact</button></li>
+              <li><button onClick={() => setCurrentPage('home')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Home</button></li>
+              <li><button onClick={() => setCurrentPage('projects')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Projects</button></li>
+              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Services</button></li>
+              <li><button onClick={() => setCurrentPage('about')} className="hover:text-[#273C8B] transition-colors cursor-pointer">About Us</button></li>
+              <li><button onClick={() => setCurrentPage('blogs')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Blogs & Insights</button></li>
+              <li><button onClick={() => setCurrentPage('contact')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Contact</button></li>
             </ul>
           </div>
 
@@ -85,10 +85,10 @@ export const Footer: React.FC = () => {
               Social
             </h4>
             <ul className="space-y-2 text-xs text-[#77736B]">
-              {companyInfo.facebook && <li><a href={companyInfo.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-[#1B6046] transition-colors">Facebook</a></li>}
-              {companyInfo.linkedin && <li><a href={companyInfo.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-[#1B6046] transition-colors">LinkedIn</a></li>}
-              {companyInfo.instagram && <li><a href={companyInfo.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#1B6046] transition-colors">Instagram</a></li>}
-              {companyInfo.youtube && <li><a href={companyInfo.youtube} target="_blank" rel="noopener noreferrer" className="hover:text-[#1B6046] transition-colors">YouTube</a></li>}
+              {companyInfo.facebook && <li><a href={companyInfo.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-[#273C8B] transition-colors">Facebook</a></li>}
+              {companyInfo.linkedin && <li><a href={companyInfo.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-[#273C8B] transition-colors">LinkedIn</a></li>}
+              {companyInfo.instagram && <li><a href={companyInfo.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#273C8B] transition-colors">Instagram</a></li>}
+              {companyInfo.youtube && <li><a href={companyInfo.youtube} target="_blank" rel="noopener noreferrer" className="hover:text-[#273C8B] transition-colors">YouTube</a></li>}
             </ul>
           </div>
 
@@ -101,17 +101,17 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <a href="#privacy" onClick={(e) => e.preventDefault()} className="hover:text-[#1B6046] transition-colors">
+            <a href="#privacy" onClick={(e) => e.preventDefault()} className="hover:text-[#273C8B] transition-colors">
               Privacy Policy
             </a>
             <span>·</span>
-            <a href="#terms" onClick={(e) => e.preventDefault()} className="hover:text-[#1B6046] transition-colors">
+            <a href="#terms" onClick={(e) => e.preventDefault()} className="hover:text-[#273C8B] transition-colors">
               Terms of Service
             </a>
             <span>·</span>
             <button
               onClick={() => setIsAdminOpen(true)}
-              className="inline-flex items-center gap-1 hover:text-[#1B6046] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 hover:text-[#273C8B] transition-colors cursor-pointer"
             >
               <Lock className="w-3 h-3" />
               <span>Admin Panel</span>
