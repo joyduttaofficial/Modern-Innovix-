@@ -11,13 +11,11 @@ const distDir = path.join(__dirname, 'dist');
 const indexHtml = path.join(distDir, 'index.html');
 const PORT = Number(process.env.PORT) || 3000;
 
-// Hostinger's build settings have no build script, so build on first start
-// if the Vite output is missing.
+// No top-level await: Hostinger's LiteSpeed launcher loads this file with
+// require(), which rejects ESM modules that use it. dist/ must be built by
+// the deploy's build step (npm run build).
 if (!fs.existsSync(indexHtml)) {
-  console.log('dist/ not found, running Vite build...');
-  const { build } = await import('vite');
-  await build({ root: __dirname, logLevel: 'warn' });
-  console.log('Vite build complete.');
+  console.error(`dist/index.html not found at ${indexHtml}. Run "npm run build" before starting.`);
 }
 
 const app = express();
