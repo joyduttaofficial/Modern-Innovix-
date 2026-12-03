@@ -8,7 +8,8 @@ import {
   initialFaqs,
   initialBlogs
 } from '../data/initialData';
-import { db, testFirestoreConnection } from '../lib/firebase';
+import { db, auth, testFirestoreConnection } from '../lib/firebase';
+import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
 import { resolveRoute, getRedirect, PAGE_PATHS, LEGACY_HASHES } from '../seo/meta.js';
 import {
   collection,
@@ -42,8 +43,9 @@ interface DataContextType {
   setActiveProjectModal: (project: Project | null) => void;
   setActiveServiceModal: (service: Service | null) => void;
   setActiveBlogModal: (blog: BlogPost | null) => void;
-  loginAdmin: (password: string) => boolean;
-  logoutAdmin: () => void;
+  loginAdmin: () => Promise<string | null>;
+  adminEmail: string | null;
+  logoutAdmin: () => Promise<void>;
   updateCompanyInfo: (info: Partial<CompanyInfo>) => void;
   addProject: (project: Omit<Project, 'id'>) => Promise<void>;
   updateProject: (id: string, project: Partial<Project>) => Promise<void>;
@@ -62,6 +64,9 @@ interface DataContextType {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_KEY = 'modern_innovix_data_v1';
+
+// Must match isAdmin() in firestore.rules.
+const ADMIN_EMAILS = ['moderninnovix@gmail.com', 'joydutta398878@gmail.com'];
 
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [companyInfo, setCompanyInfo] = useState<CompanyInfo>(initialCompanyInfo);
@@ -84,6 +89,19 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+
+  // Admin access = a verified Google account on the allow-list. This only
+  // controls the UI; Firestore security rules enforce the same list server-side.
+  useEffect(() => {
+    return onAuthStateChanged(auth, (user) => {
+      const email = user?.email?.toLowerCase() || null;
+      const ok = !!user && !!user.emailVerified && !!email && ADMIN_EMAILS.includes(email);
+      setAdminEmail(user ? email : null);
+      setIsAdminAuthenticated(ok);
+      if (!ok) setInquiries([]);
+    });
+  }, []);
 
   const [activeProjectModal, setActiveProjectModal] = useState<Project | null>(null);
   const [activeServiceModal, setActiveServiceModal] = useState<Service | null>(null);
@@ -120,45 +138,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       unsubs.push(unsubSiteSettings);
     } catch (e) {
       console.warn('Unable to attach site_settings snapshot:', e);
-    }
-
-    // Inquiries snapshot
-    try {
-      const unsubInquiries = onSnapshot(
-        collection(db, 'inquiries'),
-        (snapshot) => {
-          const remoteInquiries: ProjectInquiry[] = snapshot.docs.map((d) => {
-            const data = d.data();
-            return {
-              id: d.id,
-              fullName: data.fullName || '',
-              email: data.email || '',
-              phone: data.phone || '',
-              company: data.company || '',
-              service: data.service || '',
-              budget: data.budget || '',
-              details: data.details || '',
-              createdAt: data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-              }) : new Date().toLocaleDateString(),
-              status: data.status || 'New'
-            };
-          });
-          if (remoteInquiries.length > 0) {
-            setInquiries(remoteInquiries);
-          }
-        },
-        (error) => {
-          console.warn('Firestore inquiries listener note:', error);
-        }
-      );
-      unsubs.push(unsubInquiries);
-    } catch (e) {
-      console.warn('Unable to attach inquiries snapshot:', e);
     }
 
     // Services snapshot
@@ -271,6 +250,51 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
+  // Customer enquiries contain personal data: only listen while an admin is signed in.
+  useEffect(() => {
+    if (!isAdminAuthenticated) return;
+    const unsubs: (() => void)[] = [];
+    try {
+      const unsubInquiries = onSnapshot(
+        collection(db, 'inquiries'),
+        (snapshot) => {
+          const remoteInquiries: ProjectInquiry[] = snapshot.docs.map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              fullName: data.fullName || '',
+              email: data.email || '',
+              phone: data.phone || '',
+              company: data.company || '',
+              service: data.service || '',
+              budget: data.budget || '',
+              details: data.details || '',
+              createdAt: data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+              }) : new Date().toLocaleDateString(),
+              status: data.status || 'New'
+            };
+          });
+          if (remoteInquiries.length > 0) {
+            setInquiries(remoteInquiries);
+          }
+        },
+        (error) => {
+          console.warn('Firestore inquiries listener note:', error);
+        }
+      );
+      unsubs.push(unsubInquiries);
+    } catch (e) {
+      console.warn('Unable to attach inquiries snapshot:', e);
+    }
+
+    return () => unsubs.forEach((u) => u());
+  }, [isAdminAuthenticated]);
+
   // Path-based routing (/services, /blog/<slug>, ...). Real URLs are crawlable,
   // unlike the old #hash navigation.
   useEffect(() => {
@@ -332,7 +356,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (parsed.statistics) setStatistics(parsed.statistics);
         if (parsed.faqs) setFaqs(parsed.faqs);
         if (parsed.blogs) setBlogs(parsed.blogs);
-        if (parsed.inquiries && inquiries.length === 0) setInquiries(parsed.inquiries);
       }
     } catch (e) {
       console.error('Failed to parse local storage state', e);
@@ -349,8 +372,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           services,
           statistics,
           faqs,
-          blogs,
-          inquiries
+          blogs
         };
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(stateToSave));
       } catch {
@@ -372,8 +394,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             services,
             statistics,
             faqs,
-            blogs: strippedBlogs,
-            inquiries
+            blogs: strippedBlogs
           };
           localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(fallbackState));
         } catch {
@@ -383,19 +404,31 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     safeSave();
-  }, [companyInfo, projects, services, statistics, faqs, blogs, inquiries]);
+  }, [companyInfo, projects, services, statistics, faqs, blogs]);
 
-  // Admin Auth
-  const loginAdmin = (password: string): boolean => {
-    if (password === 'Joy@398878j') {
-      setIsAdminAuthenticated(true);
-      return true;
+  // Admin Auth (Google sign-in; no password in client code)
+  const loginAdmin = async (): Promise<string | null> => {
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const result = await signInWithPopup(auth, provider);
+      const email = result.user.email?.toLowerCase() || '';
+      if (!result.user.emailVerified || !ADMIN_EMAILS.includes(email)) {
+        await signOut(auth);
+        return `${email || 'This account'} is not authorised to manage this website.`;
+      }
+      return null;
+    } catch (err) {
+      const code = (err as { code?: string }).code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Sign-in was cancelled.';
+      if (code === 'auth/unauthorized-domain') return 'This domain is not authorised for sign-in. Add it in Firebase Console → Authentication → Settings → Authorized domains.';
+      if (code === 'auth/operation-not-allowed') return 'Google sign-in is not enabled. Enable it in Firebase Console → Authentication → Sign-in method.';
+      return 'Sign-in failed. Please try again.';
     }
-    return false;
   };
 
-  const logoutAdmin = () => {
-    setIsAdminAuthenticated(false);
+  const logoutAdmin = async () => {
+    await signOut(auth);
   };
 
   // Company Info Update (Live Firestore Sync)
@@ -605,6 +638,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveBlogModal,
         loginAdmin,
         logoutAdmin,
+        adminEmail,
         updateCompanyInfo,
         addProject,
         updateProject,

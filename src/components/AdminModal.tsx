@@ -41,6 +41,7 @@ export const AdminModal: React.FC = () => {
     isAdminAuthenticated,
     loginAdmin,
     logoutAdmin,
+    adminEmail,
     companyInfo,
     updateCompanyInfo,
     inquiries,
@@ -61,8 +62,8 @@ export const AdminModal: React.FC = () => {
     resetToDefaults
   } = useData();
 
-  const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
   const [activeTab, setActiveTab] = useState<'info' | 'inquiries' | 'services' | 'projects' | 'blogs' | 'stats' | 'sitemap' | 'system'>('info');
   const [isCopiedSitemap, setIsCopiedSitemap] = useState(false);
   const [pingStatus, setPingStatus] = useState<string | null>(null);
@@ -104,15 +105,12 @@ export const AdminModal: React.FC = () => {
 
   if (!isAdminOpen) return null;
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGoogleSignIn = async () => {
     setAuthError('');
-    const success = loginAdmin(passwordInput);
-    if (!success) {
-      setAuthError('Incorrect password. Please enter the permanent admin password.');
-    } else {
-      setPasswordInput('');
-    }
+    setSigningIn(true);
+    const error = await loginAdmin();
+    setSigningIn(false);
+    if (error) setAuthError(error);
   };
 
   const handleSaveProject = (e: React.FormEvent) => {
@@ -222,37 +220,34 @@ export const AdminModal: React.FC = () => {
 
             <div>
               <h4 className="font-serif-display text-2xl font-bold text-[#201F1B]">
-                Admin Passcode Required
+                Admin Sign-in Required
               </h4>
               <p className="text-xs text-[#77736B] mt-1">
-                Enter your administrative password to access website settings, picture galleries, and client inquiries.
+                Sign in with an authorised Modern Innovix Google account to manage website settings, galleries and client inquiries.
               </p>
             </div>
 
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <div className="space-y-4">
               {authError && (
-                <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium">
+                <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium" role="alert">
                   {authError}
                 </div>
               )}
-
-              <input
-                type="password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="Enter Admin Password"
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046]"
-                autoFocus
-                required
-              />
+              {adminEmail && !authError && (
+                <div className="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-medium">
+                  Signed in as {adminEmail}, which is not an authorised admin account.
+                </div>
+              )}
 
               <button
-                type="submit"
-                className="w-full py-3 rounded-full bg-[#1B6046] text-white font-semibold text-xs hover:bg-[#164e38] transition-colors shadow-xs cursor-pointer"
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={signingIn}
+                className="w-full py-3 rounded-full bg-[#1B6046] text-white font-semibold text-xs hover:bg-[#164e38] transition-colors shadow-xs cursor-pointer disabled:opacity-60"
               >
-                Authenticate & Access CMS
+                {signingIn ? 'Opening Google sign-in…' : 'Sign in with Google'}
               </button>
-            </form>
+            </div>
           </div>
         ) : (
           /* Authenticated Dashboard Screen */
