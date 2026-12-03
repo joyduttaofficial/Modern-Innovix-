@@ -73,7 +73,7 @@ export const MultiImageUploader: React.FC<MultiImageUploaderProps> = ({
       <div>
         <div className="flex items-center justify-between">
           <label className="block text-xs font-bold text-[#201F1B] flex items-center gap-1.5">
-            <ImageIcon className="w-4 h-4 text-[#1B6046]" />
+            <ImageIcon className="w-4 h-4 text-[#273C8B]" />
             <span>{label}</span>
           </label>
           <span className="text-[11px] font-mono text-[#77736B]">
@@ -120,7 +120,7 @@ export const MultiImageUploader: React.FC<MultiImageUploaderProps> = ({
 
       {/* Controls: Multi-File Picker & URL Input */}
       <div className="flex flex-wrap items-center gap-2 pt-1">
-        <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors shadow-2xs">
+        <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors shadow-2xs">
           <Upload className="w-3.5 h-3.5" />
           <span>{isCompressing ? 'Processing Photos...' : 'Select Multiple Photos'}</span>
           <input

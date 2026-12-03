@@ -132,7 +132,7 @@ export const NewsletterSignup: React.FC = () => {
                 disabled={status === 'submitting'}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="h-11 px-6 rounded-full bg-[#273C8B] text-white text-sm font-medium hover:bg-[#164e38] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
+                className="h-11 px-6 rounded-full bg-[#273C8B] text-white text-sm font-medium hover:bg-[#1E2F70] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
               >
                 {status === 'submitting' ? (
                   <>

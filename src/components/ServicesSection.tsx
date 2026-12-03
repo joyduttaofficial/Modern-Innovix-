@@ -19,21 +19,21 @@ export const ServicesSection: React.FC = () => {
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'Code2':
-        return <Code2 className="w-6 h-6 text-[#1B6046]" />;
+        return <Code2 className="w-6 h-6 text-[#273C8B]" />;
       case 'Globe':
-        return <Globe className="w-6 h-6 text-[#1B6046]" />;
+        return <Globe className="w-6 h-6 text-[#273C8B]" />;
       case 'Layout':
-        return <Layout className="w-6 h-6 text-[#1B6046]" />;
+        return <Layout className="w-6 h-6 text-[#273C8B]" />;
       case 'Sparkles':
-        return <Sparkles className="w-6 h-6 text-[#1B6046]" />;
+        return <Sparkles className="w-6 h-6 text-[#273C8B]" />;
       case 'Megaphone':
-        return <Megaphone className="w-6 h-6 text-[#1B6046]" />;
+        return <Megaphone className="w-6 h-6 text-[#273C8B]" />;
       case 'Search':
-        return <Search className="w-6 h-6 text-[#1B6046]" />;
+        return <Search className="w-6 h-6 text-[#273C8B]" />;
       case 'Palette':
-        return <Palette className="w-6 h-6 text-[#1B6046]" />;
+        return <Palette className="w-6 h-6 text-[#273C8B]" />;
       default:
-        return <Code2 className="w-6 h-6 text-[#1B6046]" />;
+        return <Code2 className="w-6 h-6 text-[#273C8B]" />;
     }
   };
 
@@ -44,11 +44,11 @@ export const ServicesSection: React.FC = () => {
         {/* Section Header */}
         <FadeIn direction="up">
           <div className="mb-16">
-            <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-3">
+            <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
               02 — WHAT WE DO
             </div>
             <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight mb-4">
-              Digital solutions, built around <span className="font-serif-display italic text-[#1B6046]">your needs.</span>
+              Digital solutions, built around <span className="font-serif-display italic text-[#273C8B]">your needs.</span>
             </h2>
             <p className="text-base sm:text-lg text-[#77736B] max-w-2xl">
               We combine technology, creativity and practical thinking to help businesses grow and succeed in the digital world.
@@ -64,8 +64,8 @@ export const ServicesSection: React.FC = () => {
                 whileHover={{
                   y: -6,
                   scale: 1.01,
-                  boxShadow: '0 20px 30px -10px rgba(27, 96, 70, 0.12)',
-                  borderColor: '#1B6046',
+                  boxShadow: '0 20px 30px -10px rgba(39, 60, 139, 0.12)',
+                  borderColor: '#273C8B',
                 }}
                 transition={{ duration: 0.25, ease: 'easeOut' }}
                 className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl p-7 flex flex-col justify-between h-full transition-colors duration-300 group cursor-pointer"
@@ -74,12 +74,12 @@ export const ServicesSection: React.FC = () => {
                 <div>
                   {/* Top Number & Icon */}
                   <div className="flex items-center justify-between mb-6">
-                    <span className="font-serif-display text-2xl font-bold text-[#1B6046]">
+                    <span className="font-serif-display text-2xl font-bold text-[#273C8B]">
                       {service.number}
                     </span>
                     <motion.div 
                       whileHover={{ rotate: 8, scale: 1.15 }}
-                      className="w-12 h-12 rounded-xl bg-[#1B6046]/10 flex items-center justify-center transition-transform"
+                      className="w-12 h-12 rounded-xl bg-[#273C8B]/10 flex items-center justify-center transition-transform"
                     >
                       {getIcon(service.iconName)}
                     </motion.div>
@@ -87,13 +87,13 @@ export const ServicesSection: React.FC = () => {
 
                   {/* Subtitle / Category Badge */}
                   {service.subtitle && (
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#1B6046] font-semibold mb-2">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#273C8B] font-semibold mb-2">
                       {service.subtitle}
                     </div>
                   )}
 
                   {/* Title */}
-                  <h3 className="font-serif-display text-2xl font-bold text-[#201F1B] mb-3 group-hover:text-[#1B6046] transition-colors leading-tight">
+                  <h3 className="font-serif-display text-2xl font-bold text-[#201F1B] mb-3 group-hover:text-[#273C8B] transition-colors leading-tight">
                     {service.title}
                   </h3>
 
@@ -113,7 +113,7 @@ export const ServicesSection: React.FC = () => {
                           </span>
                         ))}
                         {service.features.length > 3 && (
-                          <span className="px-2 py-1 rounded-md bg-[#FAF6F1] border border-[#E3DED6] text-[11px] font-medium text-[#1B6046]">
+                          <span className="px-2 py-1 rounded-md bg-[#FAF6F1] border border-[#E3DED6] text-[11px] font-medium text-[#273C8B]">
                             +{service.features.length - 3} more
                           </span>
                         )}
@@ -126,12 +126,12 @@ export const ServicesSection: React.FC = () => {
                 <div className="pt-4 border-t border-[#E3DED6]/60 space-y-3">
                   {service.estimatedTimeline && (
                     <div className="text-[11px] font-mono text-[#77736B] flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1B6046]"></span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#273C8B]"></span>
                       <span>{service.estimatedTimeline}</span>
                     </div>
                   )}
 
-                  <div className="inline-flex items-center justify-between text-xs font-semibold text-[#1B6046] group-hover:text-[#164e38] transition-colors w-full group/btn pt-1">
+                  <div className="inline-flex items-center justify-between text-xs font-semibold text-[#273C8B] group-hover:text-[#1E2F70] transition-colors w-full group/btn pt-1">
                     <span>Explore Full Service Details</span>
                     <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform" />
                   </div>

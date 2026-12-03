@@ -28,7 +28,7 @@ export const ServiceModal: React.FC = () => {
         {/* Close Button */}
         <button
           onClick={() => setActiveServiceModal(null)}
-          className="absolute top-6 right-6 p-2 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-[#201F1B] hover:bg-[#1B6046] hover:text-white transition-colors z-10 cursor-pointer"
+          className="absolute top-6 right-6 p-2 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-[#201F1B] hover:bg-[#273C8B] hover:text-white transition-colors z-10 cursor-pointer"
           aria-label="Close modal"
         >
           <X className="w-5 h-5" />
@@ -37,7 +37,7 @@ export const ServiceModal: React.FC = () => {
         {/* Modal Header */}
         <div className="pr-12">
           <div className="flex items-center gap-2 mb-2">
-            <span className="px-3 py-1 rounded-full bg-[#1B6046]/10 text-[#1B6046] font-mono text-xs font-bold">
+            <span className="px-3 py-1 rounded-full bg-[#273C8B]/10 text-[#273C8B] font-mono text-xs font-bold">
               SERVICE {activeServiceModal.number}
             </span>
             {activeServiceModal.subtitle && (
@@ -59,7 +59,7 @@ export const ServiceModal: React.FC = () => {
         {/* Service Gallery Showcase */}
         {gallery.length > 0 && (
           <div className="space-y-3">
-            <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-[#1B6046]">
+            <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-[#273C8B]">
               <Images className="w-4 h-4" />
               <span>Service Portfolio Showcase ({gallery.length} Photos)</span>
             </div>
@@ -79,7 +79,7 @@ export const ServiceModal: React.FC = () => {
                     onClick={() =>
                       setSelectedImageIndex((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))
                     }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 text-white hover:bg-[#1B6046] transition-colors cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 text-white hover:bg-[#273C8B] transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -88,7 +88,7 @@ export const ServiceModal: React.FC = () => {
                     onClick={() =>
                       setSelectedImageIndex((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 text-white hover:bg-[#1B6046] transition-colors cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 text-white hover:bg-[#273C8B] transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -105,7 +105,7 @@ export const ServiceModal: React.FC = () => {
                     onClick={() => setSelectedImageIndex(idx)}
                     className={`relative w-16 h-12 rounded-lg border overflow-hidden transition-all cursor-pointer ${
                       selectedImageIndex === idx
-                        ? 'border-2 border-[#1B6046] ring-2 ring-[#1B6046]/30'
+                        ? 'border-2 border-[#273C8B] ring-2 ring-[#273C8B]/30'
                         : 'border-[#E3DED6] opacity-70 hover:opacity-100'
                     }`}
                   >
@@ -121,13 +121,13 @@ export const ServiceModal: React.FC = () => {
         {activeServiceModal.benefits && activeServiceModal.benefits.length > 0 && (
           <div>
             <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#1B6046]" />
+              <ShieldCheck className="w-4 h-4 text-[#273C8B]" />
               <span>Key Client Benefits</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {activeServiceModal.benefits.map((benefit, idx) => (
                 <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E3DED6]/80">
-                  <div className="w-4 h-4 rounded-full bg-[#1B6046]/15 text-[#1B6046] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-4 h-4 rounded-full bg-[#273C8B]/15 text-[#273C8B] flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3 h-3 stroke-[3]" />
                   </div>
                   <span className="text-xs text-[#201F1B] font-medium leading-snug">
@@ -142,13 +142,13 @@ export const ServiceModal: React.FC = () => {
         {/* Features & Deliverables Grid */}
         <div>
           <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3 flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#1B6046]" />
+            <Layers className="w-4 h-4 text-[#273C8B]" />
             <span>Scope of Deliverables</span>
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {activeServiceModal.features.map((feat, idx) => (
               <div key={idx} className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]">
-                <div className="w-5 h-5 rounded-full bg-[#1B6046] text-white flex items-center justify-center shrink-0">
+                <div className="w-5 h-5 rounded-full bg-[#273C8B] text-white flex items-center justify-center shrink-0">
                   <Check className="w-3.5 h-3.5 stroke-[3]" />
                 </div>
                 <span className="text-xs font-semibold text-[#201F1B]">
@@ -163,7 +163,7 @@ export const ServiceModal: React.FC = () => {
         {activeServiceModal.techStack && activeServiceModal.techStack.length > 0 && (
           <div>
             <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3 flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-[#1B6046]" />
+              <Cpu className="w-4 h-4 text-[#273C8B]" />
               <span>Technology Stack & Architecture</span>
             </h4>
             <div className="flex flex-wrap gap-2">
@@ -180,13 +180,13 @@ export const ServiceModal: React.FC = () => {
         {activeServiceModal.processSteps && activeServiceModal.processSteps.length > 0 && (
           <div>
             <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#1B6046]" />
+              <Clock className="w-4 h-4 text-[#273C8B]" />
               <span>Project Delivery Process</span>
             </h4>
             <div className="space-y-2.5">
               {activeServiceModal.processSteps.map((step, idx) => (
                 <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-white border border-[#E3DED6]">
-                  <span className="font-mono text-xs font-bold text-[#1B6046] bg-[#1B6046]/10 px-2 py-0.5 rounded-md shrink-0">
+                  <span className="font-mono text-xs font-bold text-[#273C8B] bg-[#273C8B]/10 px-2 py-0.5 rounded-md shrink-0">
                     {step.stepNumber}
                   </span>
                   <div>
@@ -202,7 +202,7 @@ export const ServiceModal: React.FC = () => {
         {/* Timeline & Action Footer */}
         <div className="pt-4 border-t border-[#E3DED6] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs font-mono text-[#77736B] flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#1B6046]" />
+            <Clock className="w-4 h-4 text-[#273C8B]" />
             <span>{activeServiceModal.estimatedTimeline || 'Flexible Sprint Scheduling'}</span>
           </div>
 
@@ -216,7 +216,7 @@ export const ServiceModal: React.FC = () => {
 
             <button
               onClick={handleStartInquiry}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-all shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-all shadow-xs cursor-pointer"
             >
               <span>Request Service Quotation</span>
               <ArrowRight className="w-4 h-4" />

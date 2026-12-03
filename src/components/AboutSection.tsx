@@ -31,15 +31,15 @@ export const AboutSection: React.FC = () => {
         {/* Section Label & Main Heading */}
         <FadeIn direction="up">
           <div className="mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#1B6046]/20 bg-[#1B6046]/5 mb-4">
-              <MapPin className="w-3.5 h-3.5 text-[#1B6046]" />
-              <span className="text-xs font-semibold tracking-wider text-[#1B6046] uppercase font-mono">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#273C8B]/20 bg-[#273C8B]/5 mb-4">
+              <MapPin className="w-3.5 h-3.5 text-[#273C8B]" />
+              <span className="text-xs font-semibold tracking-wider text-[#273C8B] uppercase font-mono">
                 ABOUT MODERN INNOVIX — JASHORE, BANGLADESH
               </span>
             </div>
 
             <h2 className="font-serif-display text-3xl sm:text-5xl lg:text-6xl font-bold text-[#201F1B] tracking-tight mb-6">
-              Building Smarter Businesses <span className="font-serif-display italic text-[#1B6046]">Through Technology.</span>
+              Building Smarter Businesses <span className="font-serif-display italic text-[#273C8B]">Through Technology.</span>
             </h2>
 
             <div className="max-w-4xl text-base sm:text-lg text-[#77736B] leading-relaxed space-y-4">
@@ -77,7 +77,7 @@ export const AboutSection: React.FC = () => {
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-6 sm:p-10 text-white">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B6046] text-white text-xs font-semibold w-max mb-2">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#273C8B] text-white text-xs font-semibold w-max mb-2">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Jashore Studio & Innovation Hub</span>
                   </div>
@@ -94,9 +94,9 @@ export const AboutSection: React.FC = () => {
         <StaggerContainer staggerDelay={0.15} className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
           {/* Mission Card */}
           <StaggerItem>
-            <HoverCard className="bg-[#FDFDFB] border border-[#E3DED6] rounded-3xl p-8 shadow-2xs hover:border-[#1B6046] transition-colors h-full">
+            <HoverCard className="bg-[#FDFDFB] border border-[#E3DED6] rounded-3xl p-8 shadow-2xs hover:border-[#273C8B] transition-colors h-full">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl bg-[#273C8B]/10 text-[#273C8B] flex items-center justify-center">
                   <Target className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif-display text-2xl font-bold text-[#201F1B]">
@@ -111,9 +111,9 @@ export const AboutSection: React.FC = () => {
 
           {/* Vision Card */}
           <StaggerItem>
-            <HoverCard className="bg-[#FDFDFB] border border-[#E3DED6] rounded-3xl p-8 shadow-2xs hover:border-[#1B6046] transition-colors h-full">
+            <HoverCard className="bg-[#FDFDFB] border border-[#E3DED6] rounded-3xl p-8 shadow-2xs hover:border-[#273C8B] transition-colors h-full">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl bg-[#273C8B]/10 text-[#273C8B] flex items-center justify-center">
                   <Eye className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif-display text-2xl font-bold text-[#201F1B]">
@@ -131,11 +131,11 @@ export const AboutSection: React.FC = () => {
         <div className="mb-20">
           <FadeIn direction="up">
             <div className="mb-10">
-              <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-2">
+              <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-2">
                 OUR METHODOLOGY
               </div>
               <h3 className="font-serif-display text-2xl sm:text-4xl font-bold text-[#201F1B]">
-                Our Approach: <span className="font-serif-display italic text-[#1B6046]">Built Around Real Needs</span>
+                Our Approach: <span className="font-serif-display italic text-[#273C8B]">Built Around Real Needs</span>
               </h3>
             </div>
           </FadeIn>
@@ -144,11 +144,11 @@ export const AboutSection: React.FC = () => {
             {approachSteps.map((step) => (
               <StaggerItem key={step.num}>
                 <motion.div 
-                  whileHover={{ y: -4, borderColor: '#1B6046' }}
+                  whileHover={{ y: -4, borderColor: '#273C8B' }}
                   className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl p-6 flex flex-col justify-between h-full transition-colors cursor-pointer"
                 >
                   <div>
-                    <div className="font-serif-display text-2xl font-bold text-[#1B6046] mb-3">
+                    <div className="font-serif-display text-2xl font-bold text-[#273C8B] mb-3">
                       {step.num}
                     </div>
                     <h4 className="font-serif-display text-lg font-bold text-[#201F1B] mb-2">
@@ -191,7 +191,7 @@ export const AboutSection: React.FC = () => {
                     <div className="font-serif-display text-lg font-bold text-[#201F1B]">
                       {companyInfo.founderName || 'Joy Dutta'}
                     </div>
-                    <div className="text-xs font-medium text-[#1B6046]">
+                    <div className="text-xs font-medium text-[#273C8B]">
                       {companyInfo.founderTitle || 'Founder, Modern Innovix'}
                     </div>
                   </div>
@@ -200,7 +200,7 @@ export const AboutSection: React.FC = () => {
 
               {/* Founder Story */}
               <div className="lg:col-span-8 space-y-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B6046]/10 text-[#1B6046] text-xs font-semibold">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#273C8B]/10 text-[#273C8B] text-xs font-semibold">
                   <UserCheck className="w-3.5 h-3.5" />
                   <span>MEET OUR FOUNDER</span>
                 </div>
@@ -208,7 +208,7 @@ export const AboutSection: React.FC = () => {
                 <h3 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#201F1B]">
                   {companyInfo.founderName || 'Joy Dutta'}
                 </h3>
-                <p className="text-sm font-semibold text-[#1B6046]">
+                <p className="text-sm font-semibold text-[#273C8B]">
                   {companyInfo.founderTitle || 'Founder, Modern Innovix'}
                 </p>
 
@@ -237,11 +237,11 @@ export const AboutSection: React.FC = () => {
         <div className="bg-[#FAF6F1] border border-[#E3DED6] rounded-3xl p-8 sm:p-12 mb-16">
           <FadeIn direction="up">
             <div className="max-w-3xl mb-8">
-              <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-2">
+              <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-2">
                 WHY CHOOSE US
               </div>
               <h3 className="font-serif-display text-2xl sm:text-4xl font-bold text-[#201F1B]">
-                Why Choose <span className="font-serif-display italic text-[#1B6046]">Modern Innovix?</span>
+                Why Choose <span className="font-serif-display italic text-[#273C8B]">Modern Innovix?</span>
               </h3>
             </div>
           </FadeIn>
@@ -250,10 +250,10 @@ export const AboutSection: React.FC = () => {
             {whyChooseUsPoints.map((pt, idx) => (
               <StaggerItem key={idx}>
                 <motion.div 
-                  whileHover={{ y: -3, borderColor: '#1B6046' }}
+                  whileHover={{ y: -3, borderColor: '#273C8B' }}
                   className="p-5 rounded-2xl bg-[#FDFDFB] border border-[#E3DED6] h-full transition-colors cursor-pointer"
                 >
-                  <div className="w-8 h-8 rounded-full bg-[#1B6046] text-white flex items-center justify-center mb-3 shadow-2xs">
+                  <div className="w-8 h-8 rounded-full bg-[#273C8B] text-white flex items-center justify-center mb-3 shadow-2xs">
                     <Check className="w-4 h-4 stroke-[3]" />
                   </div>
                   <h4 className="font-bold text-sm text-[#201F1B] mb-1">
@@ -272,7 +272,7 @@ export const AboutSection: React.FC = () => {
         <FadeIn direction="up">
           <motion.div 
             whileHover={{ scale: 1.01 }}
-            className="p-8 sm:p-12 rounded-3xl bg-[#1B6046] text-white text-center space-y-4 shadow-lg"
+            className="p-8 sm:p-12 rounded-3xl bg-[#273C8B] text-white text-center space-y-4 shadow-lg"
           >
             <h3 className="font-serif-display text-2xl sm:text-4xl font-bold">
               Let's Build Something Better Together.

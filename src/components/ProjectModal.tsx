@@ -155,7 +155,7 @@ export const ProjectModal: React.FC = () => {
               href={activeProjectModal.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#164e38] transition-all shadow-xs"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-all shadow-xs"
             >
               <span>Visit Live Website</span>
               <ExternalLink className="w-3.5 h-3.5" />
