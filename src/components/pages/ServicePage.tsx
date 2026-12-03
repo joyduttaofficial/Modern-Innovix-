@@ -45,7 +45,7 @@ export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {sec.bullets.map((b) => (
                       <li key={b} className="flex items-start gap-2.5 bg-[#FDFDFB] border border-[#E3DED6] rounded-xl p-3.5 text-sm text-[#201F1B]">
-                        <Check className="w-4 h-4 mt-0.5 text-[#1B6046] shrink-0" aria-hidden="true" />
+                        <Check className="w-4 h-4 mt-0.5 text-[#273C8B] shrink-0" aria-hidden="true" />
                         <span>{b}</span>
                       </li>
                     ))}
@@ -59,7 +59,7 @@ export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
               <ul className="space-y-2.5">
                 {(s.benefits as string[]).map((b) => (
                   <li key={b} className="flex items-start gap-2.5 text-base text-[#4A4740]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1B6046] mt-2.5 shrink-0" aria-hidden="true" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#273C8B] mt-2.5 shrink-0" aria-hidden="true" />
                     <span>{b}</span>
                   </li>
                 ))}
@@ -74,7 +74,7 @@ export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
                     <li key={p.name} className="bg-[#FDFDFB] border border-[#E3DED6] rounded-xl p-5">
                       <h3 className="font-serif-display text-lg font-bold text-[#201F1B]">{p.name}</h3>
                       <p className="text-sm text-[#77736B] mt-1 mb-3">{p.note.charAt(0).toUpperCase() + p.note.slice(1)}</p>
-                      <a href={p.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B6046] hover:underline">
+                      <a href={p.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#273C8B] hover:underline">
                         View live project <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </li>

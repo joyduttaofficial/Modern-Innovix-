@@ -26,7 +26,7 @@ export const HomeSeoContent: React.FC = () => (
         </h2>
         <div className="space-y-4 text-base text-[#77736B] leading-relaxed">
           <p>
-            Modern Innovix Company is an IT company based on {BUSINESS.address.streetAddress}, Jashore. We help businesses in
+            Modern Innovix is an IT company based on {BUSINESS.address.streetAddress}, Jashore. We help businesses in
             Bangladesh and abroad replace manual work with{' '}
             <AppLink to="/services/custom-software-development" className="text-[#273C8B] underline underline-offset-2">custom software</AppLink>,
             build{' '}

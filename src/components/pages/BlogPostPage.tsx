@@ -38,7 +38,7 @@ export const BlogPostPage: React.FC<{ post: BlogPost }> = ({ post }) => {
         <Breadcrumbs items={crumbs} />
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-4">
-          <span className="px-3 py-1 rounded-full bg-[#1B6046] text-white text-xs font-semibold">{post.category}</span>
+          <span className="px-3 py-1 rounded-full bg-[#273C8B] text-white text-xs font-semibold">{post.category}</span>
           <span className="text-xs text-[#77736B] font-mono flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
             {post.isoDate ? <time dateTime={post.isoDate}>{post.date}</time> : post.date}
@@ -94,7 +94,7 @@ export const BlogPostPage: React.FC<{ post: BlogPost }> = ({ post }) => {
             <ul className="space-y-3">
               {related.map((b) => (
                 <li key={b.id}>
-                  <AppLink to={blogPath(b)} className="block bg-[#FDFDFB] border border-[#E3DED6] rounded-xl p-4 hover:border-[#1B6046] transition-colors">
+                  <AppLink to={blogPath(b)} className="block bg-[#FDFDFB] border border-[#E3DED6] rounded-xl p-4 hover:border-[#273C8B] transition-colors">
                     <span className="block text-sm font-semibold text-[#201F1B]">{b.title}</span>
                     <span className="block text-xs text-[#77736B] mt-1 line-clamp-2">{b.shortDescription}</span>
                   </AppLink>

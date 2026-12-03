@@ -41,7 +41,6 @@ export const AdminModal: React.FC = () => {
     isAdminAuthenticated,
     loginAdmin,
     logoutAdmin,
-    adminEmail,
     companyInfo,
     updateCompanyInfo,
     inquiries,
@@ -62,8 +61,9 @@ export const AdminModal: React.FC = () => {
     resetToDefaults
   } = useData();
 
+  const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [signingIn, setSigningIn] = useState(false);
   const [activeTab, setActiveTab] = useState<'info' | 'inquiries' | 'services' | 'projects' | 'blogs' | 'stats' | 'sitemap' | 'system'>('info');
   const [isCopiedSitemap, setIsCopiedSitemap] = useState(false);
   const [pingStatus, setPingStatus] = useState<string | null>(null);
@@ -105,12 +105,15 @@ export const AdminModal: React.FC = () => {
 
   if (!isAdminOpen) return null;
 
-  const handleGoogleSignIn = async () => {
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
     setAuthError('');
-    setSigningIn(true);
-    const error = await loginAdmin();
-    setSigningIn(false);
-    if (error) setAuthError(error);
+    const ok = loginAdmin(passwordInput);
+    if (!ok) {
+      setAuthError('Invalid Super Admin password. Please verify and try again.');
+    } else {
+      setPasswordInput('');
+    }
   };
 
   const handleSaveProject = (e: React.FormEvent) => {
@@ -176,7 +179,7 @@ export const AdminModal: React.FC = () => {
         {/* Modal Top Bar */}
         <div className="bg-[#FAF6F1] border-b border-[#E3DED6] px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#1B6046] text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#273C8B] text-white flex items-center justify-center">
               <Lock className="w-4 h-4" />
             </div>
             <div>
@@ -212,42 +215,65 @@ export const AdminModal: React.FC = () => {
 
         {/* Content Body */}
         {!isAdminAuthenticated ? (
-          /* Authentication Screen */
-          <div className="p-8 sm:p-12 max-w-md mx-auto my-auto text-center space-y-6">
-            <div className="w-16 h-16 rounded-full bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center mx-auto">
+          /* Super Admin Password Authentication Screen */
+          <div className="p-8 sm:p-12 max-w-md mx-auto my-auto text-center space-y-6 w-full">
+            <div className="w-16 h-16 rounded-full bg-[#273C8B]/10 text-[#273C8B] flex items-center justify-center mx-auto">
               <Lock className="w-8 h-8" />
             </div>
 
             <div>
               <h4 className="font-serif-display text-2xl font-bold text-[#201F1B]">
-                Admin Sign-in Required
+                Super Admin Login
               </h4>
               <p className="text-xs text-[#77736B] mt-1">
-                Sign in with an authorised Modern Innovix Google account to manage website settings, galleries and client inquiries.
+                Enter the Super Admin password to manage Modern Innovix settings, multi-photo galleries, services, and client inquiries.
               </p>
             </div>
 
-            <div className="space-y-4">
+            <form onSubmit={handleLogin} className="space-y-4 text-left">
               {authError && (
-                <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium" role="alert">
+                <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium text-center" role="alert">
                   {authError}
                 </div>
               )}
-              {adminEmail && !authError && (
-                <div className="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-medium">
-                  Signed in as {adminEmail}, which is not an authorised admin account.
+
+              <div>
+                <label htmlFor="super-admin-password" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                  Super Admin Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="super-admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={passwordInput}
+                    onChange={(e) => {
+                      setPasswordInput(e.target.value);
+                      if (authError) setAuthError('');
+                    }}
+                    placeholder="Enter Super Admin password"
+                    autoComplete="current-password"
+                    autoFocus
+                    className="w-full px-4 py-2.5 pr-11 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#77736B] hover:text-[#273C8B] cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
-              )}
+              </div>
 
               <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                disabled={signingIn}
-                className="w-full py-3 rounded-full bg-[#1B6046] text-white font-semibold text-xs hover:bg-[#164e38] transition-colors shadow-xs cursor-pointer disabled:opacity-60"
+                type="submit"
+                className="w-full py-3 rounded-full bg-[#273C8B] text-white font-semibold text-xs hover:bg-[#1E2F70] transition-colors shadow-xs cursor-pointer"
               >
-                {signingIn ? 'Opening Google sign-in…' : 'Sign in with Google'}
+                Unlock Super Admin CMS
               </button>
-            </div>
+            </form>
           </div>
         ) : (
           /* Authenticated Dashboard Screen */
@@ -257,7 +283,7 @@ export const AdminModal: React.FC = () => {
               <button
                 onClick={() => setActiveTab('info')}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'info' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                  activeTab === 'info' ? 'bg-[#273C8B] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
                 }`}
               >
                 <Building2 className="w-4 h-4" />
@@ -267,7 +293,7 @@ export const AdminModal: React.FC = () => {
               <button
                 onClick={() => setActiveTab('inquiries')}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'inquiries' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                  activeTab === 'inquiries' ? 'bg-[#273C8B] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
@@ -275,7 +301,7 @@ export const AdminModal: React.FC = () => {
                   <span>Client Inquiries</span>
                 </div>
                 {inquiries.length > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'inquiries' ? 'bg-white text-[#1B6046]' : 'bg-[#1B6046] text-white'}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'inquiries' ? 'bg-white text-[#273C8B]' : 'bg-[#273C8B] text-white'}`}>
                     {inquiries.length}
                   </span>
                 )}
@@ -284,7 +310,7 @@ export const AdminModal: React.FC = () => {
               <button
                 onClick={() => setActiveTab('services')}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'services' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                  activeTab === 'services' ? 'bg-[#273C8B] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
                 }`}
               >
                 <Layers className="w-4 h-4" />
@@ -294,7 +320,7 @@ export const AdminModal: React.FC = () => {
               <button
                 onClick={() => setActiveTab('projects')}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'projects' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                  activeTab === 'projects' ? 'bg-[#273C8B] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
                 }`}
               >
                 <FolderGit2 className="w-4 h-4" />
@@ -304,7 +330,7 @@ export const AdminModal: React.FC = () => {
               <button
                 onClick={() => setActiveTab('blogs')}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'blogs' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                  activeTab === 'blogs' ? 'bg-[#273C8B] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
                 }`}
               >
                 <FileText className="w-4 h-4" />
@@ -314,7 +340,7 @@ export const AdminModal: React.FC = () => {
               <button
                 onClick={() => setActiveTab('stats')}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'stats' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                  activeTab === 'stats' ? 'bg-[#273C8B] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
                 }`}
               >
                 <BarChart3 className="w-4 h-4" />
@@ -324,7 +350,7 @@ export const AdminModal: React.FC = () => {
               <button
                 onClick={() => setActiveTab('sitemap')}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'sitemap' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                  activeTab === 'sitemap' ? 'bg-[#273C8B] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
                 }`}
               >
                 <Globe className="w-4 h-4" />
@@ -334,7 +360,7 @@ export const AdminModal: React.FC = () => {
               <button
                 onClick={() => setActiveTab('system')}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'system' ? 'bg-[#1B6046] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
+                  activeTab === 'system' ? 'bg-[#273C8B] text-white' : 'text-[#201F1B] hover:bg-[#E3DED6]/50'
                 }`}
               >
                 <Database className="w-4 h-4" />
@@ -372,7 +398,7 @@ export const AdminModal: React.FC = () => {
                           />
                         ) : (
                           <div className="flex items-center gap-2">
-                            <div className="w-9 h-9 rounded-lg bg-[#1B6046] text-white font-serif-display font-bold text-xl flex items-center justify-center">
+                            <div className="w-9 h-9 rounded-lg bg-[#273C8B] text-white font-serif-display font-bold text-xl flex items-center justify-center">
                               M
                             </div>
                             <span className="font-serif-display font-bold text-sm text-[#201F1B]">
@@ -385,7 +411,7 @@ export const AdminModal: React.FC = () => {
                       {/* File Upload Button & URL input */}
                       <div className="flex-1 space-y-2 min-w-[200px]">
                         <div className="flex flex-wrap items-center gap-2">
-                          <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                          <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors">
                             <span>Upload Logo File</span>
                             <input
                               type="file"
@@ -455,7 +481,7 @@ export const AdminModal: React.FC = () => {
                             />
                           )}
                           <div className="flex-1 space-y-1">
-                            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors">
                               <span>Upload Founder Picture</span>
                               <input
                                 type="file"
@@ -501,7 +527,7 @@ export const AdminModal: React.FC = () => {
                             />
                           )}
                           <div className="flex-1 space-y-1">
-                            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors">
                               <span>Upload Studio Image</span>
                               <input
                                 type="file"
@@ -720,7 +746,7 @@ export const AdminModal: React.FC = () => {
                         </button>
                         <button
                           type="submit"
-                          className="px-4 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-medium cursor-pointer"
+                          className="px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-medium cursor-pointer"
                         >
                           Save Service
                         </button>
@@ -743,7 +769,7 @@ export const AdminModal: React.FC = () => {
                               setEditingServiceId(s.id);
                               setServiceForm(s);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors cursor-pointer"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                             <span>Edit Service & Gallery</span>
@@ -765,7 +791,7 @@ export const AdminModal: React.FC = () => {
                     {!isAddingProject && !editingProjectId && (
                       <button
                         onClick={() => setIsAddingProject(true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add Project</span>
@@ -837,7 +863,7 @@ export const AdminModal: React.FC = () => {
                               />
                             )}
                             <div className="flex-1 space-y-1">
-                              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors">
                                 <span>Upload Main Cover Image</span>
                                 <input
                                   type="file"
@@ -904,7 +930,7 @@ export const AdminModal: React.FC = () => {
                         </button>
                         <button
                           type="submit"
-                          className="px-4 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-medium cursor-pointer"
+                          className="px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-medium cursor-pointer"
                         >
                           Save Project
                         </button>
@@ -937,7 +963,7 @@ export const AdminModal: React.FC = () => {
                                   awardText: p.awardText || ''
                                 });
                               }}
-                              className="p-1.5 text-[#1B6046] hover:bg-[#1B6046]/10 rounded cursor-pointer"
+                              className="p-1.5 text-[#273C8B] hover:bg-[#273C8B]/10 rounded cursor-pointer"
                               title="Edit"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -967,7 +993,7 @@ export const AdminModal: React.FC = () => {
                     {!isAddingBlog && !editingBlogId && (
                       <button
                         onClick={() => setIsAddingBlog(true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add Article</span>
@@ -1026,7 +1052,7 @@ export const AdminModal: React.FC = () => {
                               />
                             )}
                             <div className="flex-1 space-y-1">
-                              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors">
+                              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors">
                                 <span>Upload Cover Image</span>
                                 <input
                                   type="file"
@@ -1104,7 +1130,7 @@ export const AdminModal: React.FC = () => {
                         </button>
                         <button
                           type="submit"
-                          className="px-4 py-1.5 rounded-full bg-[#1B6046] text-white text-xs font-medium cursor-pointer"
+                          className="px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-medium cursor-pointer"
                         >
                           Save Article
                         </button>
@@ -1121,7 +1147,7 @@ export const AdminModal: React.FC = () => {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => updateBlog(b.id, { published: !b.published })}
-                              className={`p-1.5 rounded text-xs cursor-pointer ${b.published ? 'text-[#1B6046]' : 'text-[#77736B]'}`}
+                              className={`p-1.5 rounded text-xs cursor-pointer ${b.published ? 'text-[#273C8B]' : 'text-[#77736B]'}`}
                               title={b.published ? 'Published' : 'Hidden'}
                             >
                               {b.published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -1141,7 +1167,7 @@ export const AdminModal: React.FC = () => {
                                   published: b.published
                                 });
                               }}
-                              className="p-1.5 text-[#1B6046] hover:bg-[#1B6046]/10 rounded cursor-pointer"
+                              className="p-1.5 text-[#273C8B] hover:bg-[#273C8B]/10 rounded cursor-pointer"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
@@ -1174,7 +1200,7 @@ export const AdminModal: React.FC = () => {
                           <button
                             onClick={() => updateStatistic(stat.id, { visible: !stat.visible })}
                             className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ${
-                              stat.visible ? 'bg-[#1B6046] text-white' : 'bg-[#E3DED6] text-[#77736B]'
+                              stat.visible ? 'bg-[#273C8B] text-white' : 'bg-[#E3DED6] text-[#77736B]'
                             }`}
                           >
                             {stat.visible ? 'Visible on Website' : 'Hidden'}
@@ -1263,7 +1289,7 @@ export const AdminModal: React.FC = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="p-3.5 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6]">
                         <div className="text-[11px] font-semibold text-[#77736B]">Total Indexed URLs</div>
-                        <div className="text-2xl font-bold font-serif-display text-[#1B6046] mt-0.5">
+                        <div className="text-2xl font-bold font-serif-display text-[#273C8B] mt-0.5">
                           {sitemapEntries.length}
                         </div>
                         <div className="text-[10px] text-[#77736B] mt-1">Live pages & Deep links</div>
@@ -1307,13 +1333,13 @@ export const AdminModal: React.FC = () => {
                             onClick={handleCopy}
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E3DED6] text-[#201F1B] text-xs font-semibold hover:bg-[#d5cfc5] transition-colors cursor-pointer"
                           >
-                            {isCopiedSitemap ? <Check className="w-3.5 h-3.5 text-[#1B6046]" /> : <Copy className="w-3.5 h-3.5" />}
+                            {isCopiedSitemap ? <Check className="w-3.5 h-3.5 text-[#273C8B]" /> : <Copy className="w-3.5 h-3.5" />}
                             <span>{isCopiedSitemap ? 'Copied XML!' : 'Copy XML'}</span>
                           </button>
 
                           <button
                             onClick={() => downloadSitemapFile(sitemapXml)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-colors shadow-xs cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors shadow-xs cursor-pointer"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>Download sitemap.xml</span>
@@ -1321,7 +1347,7 @@ export const AdminModal: React.FC = () => {
 
                           <button
                             onClick={handlePing}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FAF6F1] border border-[#1B6046]/40 text-[#1B6046] text-xs font-semibold hover:bg-[#1B6046]/10 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FAF6F1] border border-[#273C8B]/40 text-[#273C8B] text-xs font-semibold hover:bg-[#273C8B]/10 transition-colors cursor-pointer"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                             <span>Ping Search Engines</span>
@@ -1330,7 +1356,7 @@ export const AdminModal: React.FC = () => {
                       </div>
 
                       {pingStatus && (
-                        <div className="p-3 rounded-xl bg-[#1B6046]/10 text-[#1B6046] text-xs font-medium flex items-center gap-2 animate-in fade-in">
+                        <div className="p-3 rounded-xl bg-[#273C8B]/10 text-[#273C8B] text-xs font-medium flex items-center gap-2 animate-in fade-in">
                           <Check className="w-4 h-4 shrink-0" />
                           <span>{pingStatus}</span>
                         </div>
@@ -1349,7 +1375,7 @@ export const AdminModal: React.FC = () => {
                       </div>
 
                       <div className="relative rounded-2xl overflow-hidden border border-[#E3DED6] bg-[#1E1E1E]">
-                        <pre className="p-4 text-xs font-mono text-[#D4D4D4] overflow-x-auto max-h-72 leading-relaxed selection:bg-[#1B6046] selection:text-white">
+                        <pre className="p-4 text-xs font-mono text-[#D4D4D4] overflow-x-auto max-h-72 leading-relaxed selection:bg-[#273C8B] selection:text-white">
                           <code>{sitemapXml}</code>
                         </pre>
                       </div>
@@ -1365,13 +1391,13 @@ export const AdminModal: React.FC = () => {
                     Data Sync & Reset Options
                   </h4>
 
-                  <div className="p-4 rounded-2xl bg-[#1B6046]/10 border border-[#1B6046]/30 space-y-2">
-                    <h5 className="font-bold text-xs text-[#1B6046] flex items-center gap-2">
+                  <div className="p-4 rounded-2xl bg-[#273C8B]/10 border border-[#273C8B]/30 space-y-2">
+                    <h5 className="font-bold text-xs text-[#273C8B] flex items-center gap-2">
                       <Check className="w-4 h-4" />
                       <span>Firebase Provisioned & Connected (studio-7251526702-984ca)</span>
                     </h5>
                     <p className="text-xs text-[#77736B]">
-                      Firestore database and Firebase Auth provisioned in <code className="bg-[#FDFDFB] px-2 py-0.5 rounded font-mono text-[#1B6046]">asia-southeast1</code> with secure rules and client inquiries sync.
+                      Firestore database and Firebase Auth provisioned in <code className="bg-[#FDFDFB] px-2 py-0.5 rounded font-mono text-[#273C8B]">asia-southeast1</code> with secure rules and client inquiries sync.
                     </p>
                   </div>
 

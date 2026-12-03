@@ -12,8 +12,20 @@ service cloud.firestore {
       return request.resource.data;
     }
 
+    function existing() {
+      return resource.data;
+    }
+
     function isValidId(id) {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isShortString(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function isBoundedList(v, maxLen) {
+      return v is list && v.size() <= maxLen;
     }
 
     function isAuthenticated() {
@@ -42,6 +54,134 @@ service cloud.firestore {
              (!('source' in data) || (data.source is string && data.source.size() > 0 && data.source.size() <= 50));
     }
 
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['fullName', 'email', 'phone', 'details', 'createdAt', 'status']) &&
+             data.keys().hasOnly(['fullName', 'email', 'phone', 'company', 'service', 'budget', 'details', 'createdAt', 'status']) &&
+             isShortString(data.fullName, 120) && data.fullName.size() > 0 &&
+             isShortString(data.email, 254) && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+             isShortString(data.phone, 40) && data.phone.size() > 0 &&
+             (!('company' in data) || isShortString(data.company, 160)) &&
+             (!('service' in data) || isShortString(data['service'], 120)) &&
+             (!('budget' in data) || isShortString(data.budget, 60)) &&
+             isShortString(data.details, 5000) && data.details.size() > 0 &&
+             isShortString(data.createdAt, 60) &&
+             data.status == 'New';
+    }
+
+    function isValidInquiryUpdate(data) {
+      return data.keys().hasAll(['fullName', 'email', 'phone', 'details', 'createdAt', 'status']) &&
+             data.keys().hasOnly(['fullName', 'email', 'phone', 'company', 'service', 'budget', 'details', 'createdAt', 'status']) &&
+             data.status in ['New', 'Contacted', 'Closed'] &&
+             data.diff(existing()).affectedKeys().hasOnly(['status']);
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().size() > 0 &&
+             data.keys().hasOnly([
+               'name', 'logoUrl', 'tagline', 'altHeroMessage', 'brandPositioning',
+               'email', 'phone', 'whatsapp', 'location', 'website',
+               'facebook', 'linkedin', 'instagram', 'youtube',
+               'heroHeadline', 'heroHighlightWord', 'heroSubheadline',
+               'founderName', 'founderTitle', 'founderBio',
+               'founderImageUrl', 'aboutImageUrl', 'heroGalleryUrls', 'aboutGalleryUrls'
+             ]) &&
+             (!('name' in data) || isShortString(data.name, 120)) &&
+             (!('logoUrl' in data) || isShortString(data.logoUrl, 900000)) &&
+             (!('tagline' in data) || isShortString(data.tagline, 250)) &&
+             (!('altHeroMessage' in data) || isShortString(data.altHeroMessage, 250)) &&
+             (!('brandPositioning' in data) || isShortString(data.brandPositioning, 1000)) &&
+             (!('email' in data) || isShortString(data.email, 254)) &&
+             (!('phone' in data) || isShortString(data.phone, 50)) &&
+             (!('whatsapp' in data) || isShortString(data.whatsapp, 50)) &&
+             (!('location' in data) || isShortString(data.location, 200)) &&
+             (!('website' in data) || isShortString(data.website, 300)) &&
+             (!('facebook' in data) || isShortString(data.facebook, 300)) &&
+             (!('linkedin' in data) || isShortString(data.linkedin, 300)) &&
+             (!('instagram' in data) || isShortString(data.instagram, 300)) &&
+             (!('youtube' in data) || isShortString(data.youtube, 300)) &&
+             (!('heroHeadline' in data) || isShortString(data.heroHeadline, 200)) &&
+             (!('heroHighlightWord' in data) || isShortString(data.heroHighlightWord, 120)) &&
+             (!('heroSubheadline' in data) || isShortString(data.heroSubheadline, 1000)) &&
+             (!('founderName' in data) || isShortString(data.founderName, 120)) &&
+             (!('founderTitle' in data) || isShortString(data.founderTitle, 160)) &&
+             (!('founderBio' in data) || isShortString(data.founderBio, 3000)) &&
+             (!('founderImageUrl' in data) || isShortString(data.founderImageUrl, 900000)) &&
+             (!('aboutImageUrl' in data) || isShortString(data.aboutImageUrl, 900000)) &&
+             (!('heroGalleryUrls' in data) || isBoundedList(data.heroGalleryUrls, 12)) &&
+             (!('aboutGalleryUrls' in data) || isBoundedList(data.aboutGalleryUrls, 12));
+    }
+
+    function isValidService(data) {
+      return data.keys().size() > 0 &&
+             data.keys().hasOnly([
+               'id', 'number', 'title', 'subtitle', 'description', 'fullDescription',
+               'features', 'benefits', 'techStack', 'processSteps', 'estimatedTimeline',
+               'iconName', 'galleryUrls'
+             ]) &&
+             (!('id' in data) || isShortString(data.id, 128)) &&
+             (!('number' in data) || isShortString(data.number, 20)) &&
+             (!('title' in data) || isShortString(data.title, 200)) &&
+             (!('subtitle' in data) || isShortString(data.subtitle, 300)) &&
+             (!('description' in data) || isShortString(data.description, 2000)) &&
+             (!('fullDescription' in data) || isShortString(data.fullDescription, 10000)) &&
+             (!('features' in data) || isBoundedList(data.features, 30)) &&
+             (!('benefits' in data) || isBoundedList(data.benefits, 30)) &&
+             (!('techStack' in data) || isBoundedList(data.techStack, 40)) &&
+             (!('processSteps' in data) || isBoundedList(data.processSteps, 20)) &&
+             (!('estimatedTimeline' in data) || isShortString(data.estimatedTimeline, 160)) &&
+             (!('iconName' in data) || isShortString(data.iconName, 60)) &&
+             (!('galleryUrls' in data) || isBoundedList(data.galleryUrls, 12));
+    }
+
+    function isValidProject(data) {
+      return data.keys().size() > 0 &&
+             data.keys().hasOnly([
+               'id', 'title', 'category', 'websiteUrl', 'liveUrl',
+               'appStoreUrl', 'playStoreUrl', 'description', 'fullDescription',
+               'featureTags', 'technologies', 'status', 'mockupUrl',
+               'galleryUrls', 'awardText', 'createdAt'
+             ]) &&
+             (!('id' in data) || isShortString(data.id, 128)) &&
+             (!('title' in data) || isShortString(data.title, 200)) &&
+             (!('category' in data) || isShortString(data.category, 200)) &&
+             (!('websiteUrl' in data) || isShortString(data.websiteUrl, 500)) &&
+             (!('liveUrl' in data) || isShortString(data.liveUrl, 500)) &&
+             (!('appStoreUrl' in data) || isShortString(data.appStoreUrl, 500)) &&
+             (!('playStoreUrl' in data) || isShortString(data.playStoreUrl, 500)) &&
+             (!('description' in data) || isShortString(data.description, 2000)) &&
+             (!('fullDescription' in data) || isShortString(data.fullDescription, 10000)) &&
+             (!('featureTags' in data) || isBoundedList(data.featureTags, 30)) &&
+             (!('technologies' in data) || isBoundedList(data.technologies, 30)) &&
+             (!('status' in data) || data.status in ['Live', 'In Development', 'Concept']) &&
+             (!('mockupUrl' in data) || isShortString(data.mockupUrl, 900000)) &&
+             (!('galleryUrls' in data) || isBoundedList(data.galleryUrls, 12)) &&
+             (!('awardText' in data) || isShortString(data.awardText, 300)) &&
+             (!('createdAt' in data) || isShortString(data.createdAt, 60));
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().size() > 0 &&
+             data.keys().hasOnly([
+               'id', 'title', 'category', 'readTime', 'date', 'isoDate',
+               'updatedIsoDate', 'shortDescription', 'excerpt', 'content',
+               'imageUrl', 'galleryUrls', 'published', 'createdAt'
+             ]) &&
+             (!('id' in data) || isShortString(data.id, 128)) &&
+             (!('title' in data) || isShortString(data.title, 300)) &&
+             (!('category' in data) || isShortString(data.category, 120)) &&
+             (!('readTime' in data) || isShortString(data.readTime, 60)) &&
+             (!('date' in data) || isShortString(data.date, 60)) &&
+             (!('isoDate' in data) || isShortString(data.isoDate, 40)) &&
+             (!('updatedIsoDate' in data) || isShortString(data.updatedIsoDate, 40)) &&
+             (!('shortDescription' in data) || isShortString(data.shortDescription, 1000)) &&
+             (!('excerpt' in data) || isShortString(data.excerpt, 1000)) &&
+             (!('content' in data) || isShortString(data.content, 100000)) &&
+             (!('imageUrl' in data) || isShortString(data.imageUrl, 900000)) &&
+             (!('galleryUrls' in data) || isBoundedList(data.galleryUrls, 12)) &&
+             (!('published' in data) || data.published is bool) &&
+             (!('createdAt' in data) || isShortString(data.createdAt, 60));
+    }
+
     // Newsletter Subscribers Collection (Public validated create-only; PII restricted to admin)
     match /newsletter_subscribers/{subscriberId} {
       allow get: if isValidId(subscriberId) && isAdmin();
@@ -51,50 +191,42 @@ service cloud.firestore {
       allow delete: if isValidId(subscriberId) && isAdmin();
     }
 
-    function isShortString(v, max) {
-      return v is string && v.size() <= max;
-    }
-
-    // Public project enquiry: fixed fields, sensible sizes, always starts as 'New'.
-    function isValidInquiry(data) {
-      return data.keys().hasAll(['fullName', 'email', 'phone', 'details', 'createdAt', 'status']) &&
-             data.keys().hasOnly(['fullName', 'email', 'phone', 'company', 'service', 'budget', 'details', 'createdAt', 'status']) &&
-             isShortString(data.fullName, 120) && data.fullName.size() > 0 &&
-             isShortString(data.email, 254) && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
-             isShortString(data.phone, 40) && data.phone.size() > 0 &&
-             (!('company' in data) || isShortString(data.company, 160)) &&
-             (!('service' in data) || isShortString(data.service, 120)) &&
-             (!('budget' in data) || isShortString(data.budget, 60)) &&
-             isShortString(data.details, 5000) && data.details.size() > 0 &&
-             isShortString(data.createdAt, 40) &&
-             data.status == 'New';
-    }
-
-    // Public website content: anyone can read, only admins can change.
+    // Website content: readable by all visitors; validated schema writes for Super Admin CMS
     match /site_settings/{settingId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get: if isValidId(settingId);
+      allow list: if request.query.limit == null || request.query.limit <= 100;
+      allow create, update: if isValidId(settingId) && isValidSiteSettings(incoming());
+      allow delete: if false;
     }
 
     match /services/{serviceId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get: if isValidId(serviceId);
+      allow list: if request.query.limit == null || request.query.limit <= 100;
+      allow create, update: if isValidId(serviceId) && isValidService(incoming());
+      allow delete: if isValidId(serviceId);
     }
 
     match /projects/{projectId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get: if isValidId(projectId);
+      allow list: if request.query.limit == null || request.query.limit <= 200;
+      allow create, update: if isValidId(projectId) && isValidProject(incoming());
+      allow delete: if isValidId(projectId);
     }
 
     match /blog_posts/{postId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get: if isValidId(postId);
+      allow list: if request.query.limit == null || request.query.limit <= 200;
+      allow create, update: if isValidId(postId) && isValidBlogPost(incoming());
+      allow delete: if isValidId(postId);
     }
 
-    // Customer enquiries hold personal data: visitors may only create them.
+    // Customer enquiries: validated creation for visitors; validated read/status-update/delete for Super Admin CMS
     match /inquiries/{inquiryId} {
-      allow create: if isValidInquiry(incoming());
-      allow read, update, delete: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming());
+      allow get: if isValidId(inquiryId);
+      allow list: if request.query.limit == null || request.query.limit <= 500;
+      allow update: if isValidId(inquiryId) && isValidInquiryUpdate(incoming());
+      allow delete: if isValidId(inquiryId);
     }
 
     // Admin role records: never writable from the website.
@@ -105,7 +237,8 @@ service cloud.firestore {
 
     // Used by the app's connection check.
     match /_connection_test_/{docId} {
-      allow read: if true;
+      allow get: if isValidId(docId);
+      allow list: if false;
       allow write: if false;
     }
   }

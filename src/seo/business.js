@@ -5,7 +5,7 @@
 export const SITE_URL = 'https://moderninnovix.com';
 
 export const BUSINESS = {
-  legalName: 'Modern Innovix Company',
+  legalName: 'Modern Innovix',
   name: 'Modern Innovix',
   founder: 'Joy Dutta',
   founderTitle: 'Founder',

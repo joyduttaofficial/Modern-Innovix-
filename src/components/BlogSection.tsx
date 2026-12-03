@@ -19,11 +19,11 @@ export const BlogSection: React.FC = () => {
         <FadeIn direction="up">
           <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-3">
+              <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
                 06 — INSIGHTS
               </div>
               <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight">
-                Thoughts on technology & <span className="font-serif-display italic text-[#1B6046]">innovation.</span>
+                Thoughts on technology & <span className="font-serif-display italic text-[#273C8B]">innovation.</span>
               </h2>
             </div>
             <p className="text-sm sm:text-base text-[#77736B] max-w-md">
@@ -39,8 +39,8 @@ export const BlogSection: React.FC = () => {
               <motion.div
                 whileHover={{
                   y: -6,
-                  boxShadow: '0 20px 30px -10px rgba(27, 96, 70, 0.12)',
-                  borderColor: '#1B6046',
+                  boxShadow: '0 20px 30px -10px rgba(39, 60, 139, 0.12)',
+                  borderColor: '#273C8B',
                 }}
                 transition={{ duration: 0.25, ease: 'easeOut' }}
                 className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl overflow-hidden shadow-2xs transition-colors duration-300 flex flex-col justify-between h-full group cursor-pointer"
@@ -62,7 +62,7 @@ export const BlogSection: React.FC = () => {
                         target.src = 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=800&auto=format&fit=crop';
                       }}
                     />
-                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#1B6046] text-white text-xs font-semibold">
+                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#273C8B] text-white text-xs font-semibold">
                       {blog.category}
                     </div>
                   </div>
@@ -80,7 +80,7 @@ export const BlogSection: React.FC = () => {
                     </div>
 
                     {/* Title */}
-                    <h3 className="font-serif-display text-xl font-bold text-[#201F1B] mb-3 group-hover:text-[#1B6046] transition-colors leading-snug">
+                    <h3 className="font-serif-display text-xl font-bold text-[#201F1B] mb-3 group-hover:text-[#273C8B] transition-colors leading-snug">
                       <AppLink to={blogPath(blog)} onClick={(e) => e.stopPropagation()}>{blog.title}</AppLink>
                     </h3>
 
@@ -97,7 +97,7 @@ export const BlogSection: React.FC = () => {
                     to={blogPath(blog)}
                     onClick={(e) => e.stopPropagation()}
                     aria-label={`Read article: ${blog.title}`}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] group-hover:bg-[#1B6046] group-hover:text-white group-hover:border-[#1B6046] transition-all cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] group-hover:bg-[#273C8B] group-hover:text-white group-hover:border-[#273C8B] transition-all cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Read Article</span>

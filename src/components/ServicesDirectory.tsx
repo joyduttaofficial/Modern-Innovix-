@@ -16,7 +16,7 @@ export const ServicesDirectory: React.FC = () => (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <FadeIn direction="up">
         <div className="mb-12">
-          <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-3">
+          <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
             ALL SERVICES
           </div>
           <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#201F1B] tracking-tight mb-3">
@@ -38,9 +38,9 @@ export const ServicesDirectory: React.FC = () => (
                   <li key={s.slug}>
                     <AppLink
                       to={`/services/${s.slug}`}
-                      className="group block bg-[#FDFDFB] border border-[#E3DED6] rounded-xl p-4 hover:border-[#1B6046] transition-colors"
+                      className="group block bg-[#FDFDFB] border border-[#E3DED6] rounded-xl p-4 hover:border-[#273C8B] transition-colors"
                     >
-                      <span className="flex items-center justify-between gap-2 text-sm font-semibold text-[#201F1B] group-hover:text-[#1B6046]">
+                      <span className="flex items-center justify-between gap-2 text-sm font-semibold text-[#201F1B] group-hover:text-[#273C8B]">
                         {s.navTitle}
                         <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                       </span>

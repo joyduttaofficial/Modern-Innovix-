@@ -49,7 +49,7 @@ export const ContactSection: React.FC = () => {
       setErrorMessage('Please enter your full name.');
       return;
     }
-    if (!formData.email.trim() || !formData.email.includes('@')) {
+    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       setErrorMessage('Please enter a valid email address.');
       return;
     }
@@ -111,11 +111,11 @@ export const ContactSection: React.FC = () => {
         {/* Section Header */}
         <FadeIn direction="up">
           <div className="mb-16">
-            <div className="text-xs font-semibold tracking-widest text-[#1B6046] uppercase font-mono mb-3">
+            <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
               07 — LET'S TALK
             </div>
             <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight mb-4">
-              Have an idea? <span className="font-serif-display italic text-[#1B6046]">Let's build it.</span>
+              Have an idea? <span className="font-serif-display italic text-[#273C8B]">Let's build it.</span>
             </h2>
             <p className="text-base sm:text-lg text-[#77736B] max-w-2xl">
               Tell us about your project. Let's explore how Modern Innovix can turn your idea into a practical digital solution.
@@ -142,15 +142,15 @@ export const ContactSection: React.FC = () => {
                 <StaggerItem>
                   <motion.a
                     href={`mailto:${BUSINESS.email}`}
-                    whileHover={{ x: 4, borderColor: '#1B6046' }}
+                    whileHover={{ x: 4, borderColor: '#273C8B' }}
                     className="flex items-center gap-4 p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]/80 transition-colors group cursor-pointer block"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#273C8B]/10 text-[#273C8B] flex items-center justify-center shrink-0">
                       <Mail className="w-5 h-5" />
                     </div>
                     <div>
                       <div className="text-xs font-mono uppercase text-[#77736B]">Email Us</div>
-                      <div className="text-sm font-semibold text-[#201F1B] group-hover:text-[#1B6046] transition-colors">
+                      <div className="text-sm font-semibold text-[#201F1B] group-hover:text-[#273C8B] transition-colors">
                         {BUSINESS.email}
                       </div>
                     </div>
@@ -163,15 +163,15 @@ export const ContactSection: React.FC = () => {
                     href={`https://wa.me/${companyInfo.whatsapp.replace(/[^0-9]/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    whileHover={{ x: 4, borderColor: '#1B6046' }}
+                    whileHover={{ x: 4, borderColor: '#273C8B' }}
                     className="flex items-center gap-4 p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]/80 transition-colors group cursor-pointer block"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#273C8B]/10 text-[#273C8B] flex items-center justify-center shrink-0">
                       <Phone className="w-5 h-5" />
                     </div>
                     <div>
                       <div className="text-xs font-mono uppercase text-[#77736B]">WhatsApp / Phone</div>
-                      <div className="text-sm font-semibold text-[#201F1B] group-hover:text-[#1B6046] transition-colors">
+                      <div className="text-sm font-semibold text-[#201F1B] group-hover:text-[#273C8B] transition-colors">
                         {companyInfo.phone}
                       </div>
                     </div>
@@ -184,15 +184,15 @@ export const ContactSection: React.FC = () => {
                     href={BUSINESS.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    whileHover={{ x: 4, borderColor: '#1B6046' }}
+                    whileHover={{ x: 4, borderColor: '#273C8B' }}
                     className="flex items-center gap-4 p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]/80 transition-colors group cursor-pointer block"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#273C8B]/10 text-[#273C8B] flex items-center justify-center shrink-0">
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
                       <div className="text-xs font-mono uppercase text-[#77736B]">Office · Get directions</div>
-                      <address className="not-italic text-sm font-semibold text-[#201F1B] group-hover:text-[#1B6046] transition-colors">
+                      <address className="not-italic text-sm font-semibold text-[#201F1B] group-hover:text-[#273C8B] transition-colors">
                         {BUSINESS.legalName}, {BUSINESS.addressDisplay}
                       </address>
                     </div>
@@ -202,7 +202,7 @@ export const ContactSection: React.FC = () => {
                 {/* Business hours */}
                 <StaggerItem>
                   <div className="flex items-center gap-4 p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]/80">
-                    <div className="w-10 h-10 rounded-lg bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#273C8B]/10 text-[#273C8B] flex items-center justify-center shrink-0">
                       <Clock className="w-5 h-5" />
                     </div>
                     <div>
@@ -224,7 +224,7 @@ export const ContactSection: React.FC = () => {
                       rel="noopener noreferrer"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="px-3 py-1.5 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#1B6046] hover:text-white hover:border-[#1B6046] transition-all"
+                      className="px-3 py-1.5 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#273C8B] hover:text-white hover:border-[#273C8B] transition-all"
                     >
                       Facebook
                     </motion.a>
@@ -236,7 +236,7 @@ export const ContactSection: React.FC = () => {
                       rel="noopener noreferrer"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="px-3 py-1.5 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#1B6046] hover:text-white hover:border-[#1B6046] transition-all"
+                      className="px-3 py-1.5 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#273C8B] hover:text-white hover:border-[#273C8B] transition-all"
                     >
                       LinkedIn
                     </motion.a>
@@ -248,7 +248,7 @@ export const ContactSection: React.FC = () => {
                       rel="noopener noreferrer"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="px-3 py-1.5 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#1B6046] hover:text-white hover:border-[#1B6046] transition-all"
+                      className="px-3 py-1.5 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#273C8B] hover:text-white hover:border-[#273C8B] transition-all"
                     >
                       Instagram
                     </motion.a>
@@ -264,7 +264,7 @@ export const ContactSection: React.FC = () => {
             <div className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl p-8 shadow-xs">
               
               <h3 className="font-serif-display text-2xl font-bold text-[#201F1B] mb-2 flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-[#1B6046]" />
+                <MessageSquare className="w-5 h-5 text-[#273C8B]" />
                 <span>Start a Project Inquiry</span>
               </h3>
               <p className="text-sm text-[#77736B] mb-6">
@@ -275,9 +275,9 @@ export const ContactSection: React.FC = () => {
                 <motion.div 
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="p-8 rounded-2xl bg-[#1B6046]/10 border border-[#1B6046]/30 text-center space-y-4"
+                  className="p-8 rounded-2xl bg-[#273C8B]/10 border border-[#273C8B]/30 text-center space-y-4"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#1B6046] text-white flex items-center justify-center mx-auto shadow-md">
+                  <div className="w-12 h-12 rounded-full bg-[#273C8B] text-white flex items-center justify-center mx-auto shadow-md">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <h4 className="font-serif-display text-2xl font-bold text-[#201F1B]">
@@ -286,7 +286,7 @@ export const ContactSection: React.FC = () => {
                   <p className="text-sm text-[#77736B] max-w-md mx-auto">
                     Thank you for reaching out to Modern Innovix. Your inquiry has been saved to the Admin Inbox and sent to:
                   </p>
-                  <div className="p-3 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-mono font-semibold text-[#1B6046] max-w-md mx-auto">
+                  <div className="p-3 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-mono font-semibold text-[#273C8B] max-w-md mx-auto">
                     moderninnovix@gmail.com · joydutta398878@gmail.com
                   </div>
                   <div className="pt-2 flex flex-wrap justify-center gap-3">
@@ -294,7 +294,7 @@ export const ContactSection: React.FC = () => {
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.96 }}
                       onClick={() => setIsSubmitted(false)}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1B6046] text-white text-xs font-semibold hover:bg-[#164e38] transition-all shadow-xs cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-all shadow-xs cursor-pointer"
                     >
                       <span>Submit Another Inquiry</span>
                     </motion.button>
@@ -313,7 +313,7 @@ export const ContactSection: React.FC = () => {
                     {/* Full Name */}
                     <div>
                       <label htmlFor="contact-fullName" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
-                        Full Name <span className="text-[#1B6046]">*</span>
+                        Full Name <span className="text-[#273C8B]">*</span>
                       </label>
                       <input
                         id="contact-fullName"
@@ -321,7 +321,7 @@ export const ContactSection: React.FC = () => {
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                         placeholder="e.g. Tanvir Ahmed"
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
                         required
                       />
                     </div>
@@ -329,7 +329,7 @@ export const ContactSection: React.FC = () => {
                     {/* Email */}
                     <div>
                       <label htmlFor="contact-email" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
-                        Email Address <span className="text-[#1B6046]">*</span>
+                        Email Address <span className="text-[#273C8B]">*</span>
                       </label>
                       <input
                         id="contact-email"
@@ -337,7 +337,7 @@ export const ContactSection: React.FC = () => {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="e.g. tanvir@company.com"
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
                         required
                       />
                     </div>
@@ -347,7 +347,7 @@ export const ContactSection: React.FC = () => {
                     {/* Phone / WhatsApp */}
                     <div>
                       <label htmlFor="contact-phone" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
-                        WhatsApp / Phone <span className="text-[#1B6046]">*</span>
+                        WhatsApp / Phone <span className="text-[#273C8B]">*</span>
                       </label>
                       <input
                         id="contact-phone"
@@ -355,7 +355,7 @@ export const ContactSection: React.FC = () => {
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="e.g. +880 1700-000000"
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
                         required
                       />
                     </div>
@@ -371,7 +371,7 @@ export const ContactSection: React.FC = () => {
                         value={formData.company}
                         onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                         placeholder="e.g. Innovix Corp"
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
                       />
                     </div>
                   </div>
@@ -386,7 +386,7 @@ export const ContactSection: React.FC = () => {
                         id="contact-service"
                         value={formData.service}
                         onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
                       >
                         {servicesList.map((svc, idx) => (
                           <option key={idx} value={svc}>
@@ -405,7 +405,7 @@ export const ContactSection: React.FC = () => {
                         id="contact-budget"
                         value={formData.budget}
                         onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
                       >
                         {budgetRanges.map((range, idx) => (
                           <option key={idx} value={range}>
@@ -419,7 +419,7 @@ export const ContactSection: React.FC = () => {
                   {/* Project Details */}
                   <div>
                     <label htmlFor="contact-details" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
-                      Project Details & Requirements <span className="text-[#1B6046]">*</span>
+                      Project Details & Requirements <span className="text-[#273C8B]">*</span>
                     </label>
                     <textarea
                         id="contact-details"
@@ -427,7 +427,7 @@ export const ContactSection: React.FC = () => {
                       value={formData.details}
                       onChange={(e) => setFormData({ ...formData, details: e.target.value })}
                       placeholder="Describe your goals, key features, target timeline, or overall vision..."
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors resize-none"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors resize-none"
                       required
                     ></textarea>
                   </div>
@@ -436,9 +436,9 @@ export const ContactSection: React.FC = () => {
                   <motion.button
                     type="submit"
                     disabled={isSubmitting}
-                    whileHover={{ scale: 1.02, boxShadow: '0 10px 20px -5px rgba(27, 96, 70, 0.3)' }}
+                    whileHover={{ scale: 1.02, boxShadow: '0 10px 20px -5px rgba(39, 60, 139, 0.3)' }}
                     whileTap={{ scale: 0.98 }}
-                    className="w-full py-3.5 px-6 rounded-full bg-[#1B6046] text-white font-medium text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-full bg-[#273C8B] text-white font-medium text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     {isSubmitting ? (
                       <>

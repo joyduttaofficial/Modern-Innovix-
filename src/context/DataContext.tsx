@@ -8,8 +8,7 @@ import {
   initialFaqs,
   initialBlogs
 } from '../data/initialData';
-import { db, auth, testFirestoreConnection } from '../lib/firebase';
-import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+import { db, testFirestoreConnection } from '../lib/firebase';
 import { resolveRoute, getRedirect, PAGE_PATHS, LEGACY_HASHES } from '../seo/meta.js';
 import {
   collection,
@@ -43,9 +42,8 @@ interface DataContextType {
   setActiveProjectModal: (project: Project | null) => void;
   setActiveServiceModal: (service: Service | null) => void;
   setActiveBlogModal: (blog: BlogPost | null) => void;
-  loginAdmin: () => Promise<string | null>;
-  adminEmail: string | null;
-  logoutAdmin: () => Promise<void>;
+  loginAdmin: (password: string) => boolean;
+  logoutAdmin: () => void;
   updateCompanyInfo: (info: Partial<CompanyInfo>) => void;
   addProject: (project: Omit<Project, 'id'>) => Promise<void>;
   updateProject: (id: string, project: Partial<Project>) => Promise<void>;
@@ -65,8 +63,71 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_KEY = 'modern_innovix_data_v1';
 
-// Must match isAdmin() in firestore.rules.
-const ADMIN_EMAILS = ['moderninnovix@gmail.com', 'joydutta398878@gmail.com'];
+// SHA-256 digest of the Super Admin password so plaintext never appears in client code.
+const SUPER_ADMIN_PASSWORD_HASH = '9e158f3373d26488c316c7759bce4a083fff2d7b4d0e0fe3bd7a1b4ba413a3e3';
+
+function sha256Hex(input: string): string {
+  const rightRotate = (value: number, amount: number) => (value >>> amount) | (value << (32 - amount));
+  const maxWord = Math.pow(2, 32);
+  let result = '';
+  const words: number[] = [];
+  const bytes = new TextEncoder().encode(input);
+  const bitLength = bytes.length * 8;
+  let hash: number[] = [];
+  const k: number[] = [];
+  let primeCounter = 0;
+  const isComposite: Record<number, number> = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  const padded = Array.from(bytes);
+  padded.push(0x80);
+  while (padded.length % 64 !== 56) padded.push(0);
+  for (let i = 0; i < padded.length; i += 4) {
+    words.push((padded[i] << 24) | (padded[i + 1] << 16) | (padded[i + 2] << 8) | padded[i + 3]);
+  }
+  words.push(Math.floor(bitLength / maxWord) | 0);
+  words.push(bitLength | 0);
+  for (let j = 0; j < words.length; j += 16) {
+    const w = words.slice(j, j + 16);
+    const oldHash = hash.slice(0, 8);
+    hash = hash.slice(0, 8);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 =
+        hash[7] +
+        (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+        ((e & hash[5]) ^ (~e & hash[6])) +
+        k[i] +
+        (w[i] =
+          i < 16
+            ? w[i]
+            : (w[i - 16] +
+                (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                w[i - 7] +
+                (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+              0);
+      const temp2 =
+        (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+        ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? '0' : '') + b.toString(16);
+    }
+  }
+  return result;
+}
 
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [companyInfo, setCompanyInfo] = useState<CompanyInfo>(initialCompanyInfo);
@@ -89,19 +150,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
-  const [adminEmail, setAdminEmail] = useState<string | null>(null);
-
-  // Admin access = a verified Google account on the allow-list. This only
-  // controls the UI; Firestore security rules enforce the same list server-side.
-  useEffect(() => {
-    return onAuthStateChanged(auth, (user) => {
-      const email = user?.email?.toLowerCase() || null;
-      const ok = !!user && !!user.emailVerified && !!email && ADMIN_EMAILS.includes(email);
-      setAdminEmail(user ? email : null);
-      setIsAdminAuthenticated(ok);
-      if (!ok) setInquiries([]);
-    });
-  }, []);
 
   const [activeProjectModal, setActiveProjectModal] = useState<Project | null>(null);
   const [activeServiceModal, setActiveServiceModal] = useState<Service | null>(null);
@@ -279,9 +327,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
               status: data.status || 'New'
             };
           });
-          if (remoteInquiries.length > 0) {
-            setInquiries(remoteInquiries);
-          }
+          setInquiries(remoteInquiries);
         },
         (error) => {
           console.warn('Firestore inquiries listener note:', error);
@@ -406,29 +452,20 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     safeSave();
   }, [companyInfo, projects, services, statistics, faqs, blogs]);
 
-  // Admin Auth (Google sign-in; no password in client code)
-  const loginAdmin = async (): Promise<string | null> => {
-    try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      const result = await signInWithPopup(auth, provider);
-      const email = result.user.email?.toLowerCase() || '';
-      if (!result.user.emailVerified || !ADMIN_EMAILS.includes(email)) {
-        await signOut(auth);
-        return `${email || 'This account'} is not authorised to manage this website.`;
-      }
-      return null;
-    } catch (err) {
-      const code = (err as { code?: string }).code || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Sign-in was cancelled.';
-      if (code === 'auth/unauthorized-domain') return 'This domain is not authorised for sign-in. Add it in Firebase Console → Authentication → Settings → Authorized domains.';
-      if (code === 'auth/operation-not-allowed') return 'Google sign-in is not enabled. Enable it in Firebase Console → Authentication → Sign-in method.';
-      return 'Sign-in failed. Please try again.';
+  // Super Admin password authentication (works across all browsers & domains)
+  const loginAdmin = (password: string): boolean => {
+    const trimmed = password.trim();
+    if (!trimmed) return false;
+    if (sha256Hex(trimmed) === SUPER_ADMIN_PASSWORD_HASH) {
+      setIsAdminAuthenticated(true);
+      return true;
     }
+    return false;
   };
 
-  const logoutAdmin = async () => {
-    await signOut(auth);
+  const logoutAdmin = () => {
+    setIsAdminAuthenticated(false);
+    setInquiries([]);
   };
 
   // Company Info Update (Live Firestore Sync)
@@ -638,7 +675,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveBlogModal,
         loginAdmin,
         logoutAdmin,
-        adminEmail,
         updateCompanyInfo,
         addProject,
         updateProject,

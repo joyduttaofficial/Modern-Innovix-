@@ -62,9 +62,9 @@ const STATIC_PAGES = {
   about: {
     path: '/about',
     title: 'About Modern Innovix | Software Company in Jashore',
-    description: 'Learn about Modern Innovix Company, a software development and IT solutions company in Jashore, Bangladesh founded by Joy Dutta.',
+    description: 'Learn about Modern Innovix, a software development and IT solutions company in Jashore, Bangladesh founded by Joy Dutta.',
     h1: 'About Modern Innovix',
-    intro: 'Modern Innovix Company is a software development and IT services company in Jashore, Bangladesh, founded by Joy Dutta.',
+    intro: 'Modern Innovix is a software development and IT services company in Jashore, Bangladesh, founded by Joy Dutta.',
     keyword: 'software company in Jashore',
     webPageType: 'AboutPage',
   },
