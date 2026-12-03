@@ -102,7 +102,7 @@ export const BlogModal: React.FC = () => {
                         : 'border-[#E3DED6] opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt={`Thumb #${idx + 1}`} className="w-full h-full object-cover" />
+                    <img src={img} alt={`${activeBlogModal.title} image ${idx + 1}`} width={64} height={48} loading="lazy" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

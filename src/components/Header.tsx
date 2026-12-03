@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useData } from '../context/DataContext';
 import { Menu, X, Lock, ArrowUpRight } from 'lucide-react';
 import { PageType } from '../types';
+import { AppLink } from './AppLink';
+import { PAGE_PATHS } from '../seo/meta.js';
 
 export const Header: React.FC = () => {
-  const { companyInfo, currentPage, setCurrentPage, setIsAdminOpen } = useData();
+  const { companyInfo, currentPage, setIsAdminOpen } = useData();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -25,11 +27,6 @@ export const Header: React.FC = () => {
     { name: 'Contact', page: 'contact' },
   ];
 
-  const handleNavClick = (page: PageType) => {
-    setMobileMenuOpen(false);
-    setCurrentPage(page);
-  };
-
   return (
     <header
       className={`sticky top-0 z-40 w-full transition-all duration-200 border-b border-[#E3DED6] ${
@@ -38,18 +35,20 @@ export const Header: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Brand Wordmark / Full Image Logo */}
-        <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick('home');
-          }}
+        <AppLink
+          to="/"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-label={`${companyInfo.name} home`}
           className="flex items-center group cursor-pointer"
         >
           {companyInfo.logoUrl ? (
             <img
               src={companyInfo.logoUrl}
-              alt={companyInfo.name}
+              alt={`${companyInfo.name} logo`}
+              width={183}
+              height={48}
+              fetchPriority="high"
+              decoding="async"
               className="h-10 sm:h-12 w-auto max-w-[220px] object-contain shrink-0 group-hover:scale-105 transition-transform"
               onError={(e) => {
                 // Fallback if image fails to load
@@ -71,16 +70,18 @@ export const Header: React.FC = () => {
               </div>
             </div>
           )}
-        </a>
+        </AppLink>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav aria-label="Main navigation" className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => {
-            const isActive = currentPage === link.page;
+            const isActive = currentPage === link.page || (link.page === 'services' && currentPage === 'service') || (link.page === 'blogs' && currentPage === 'blogPost');
             return (
-              <button
+              <AppLink
                 key={link.name}
-                onClick={() => handleNavClick(link.page)}
+                to={PAGE_PATHS[link.page as keyof typeof PAGE_PATHS]}
+                onClick={() => setMobileMenuOpen(false)}
+                aria-current={isActive ? 'page' : undefined}
                 className={`text-sm font-medium transition-colors relative py-1 cursor-pointer ${
                   isActive
                     ? 'text-[#273C8B] font-bold after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-[#273C8B]'
@@ -88,7 +89,7 @@ export const Header: React.FC = () => {
                 }`}
               >
                 {link.name}
-              </button>
+              </AppLink>
             );
           })}
         </nav>
@@ -99,12 +100,13 @@ export const Header: React.FC = () => {
             onClick={() => setIsAdminOpen(true)}
             className="p-2 text-[#77736B] hover:text-[#273C8B] transition-colors rounded-full hover:bg-[#E3DED6]/50"
             title="Admin CMS Settings"
+            aria-label="Admin panel"
           >
             <Lock className="w-4 h-4" />
           </button>
 
-          <button
-            onClick={() => handleNavClick('contact')}
+          <AppLink
+            to="/contact"
             className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-xs hover:shadow-md active:scale-95 cursor-pointer ${
               currentPage === 'contact'
                 ? 'bg-[#1E2F70] text-white ring-2 ring-[#273C8B]'
@@ -113,7 +115,7 @@ export const Header: React.FC = () => {
           >
             <span>Start a Project</span>
             <ArrowUpRight className="w-4 h-4" />
-          </button>
+          </AppLink>
         </div>
 
         {/* Mobile Hamburger Button */}
@@ -121,6 +123,7 @@ export const Header: React.FC = () => {
           <button
             onClick={() => setIsAdminOpen(true)}
             className="p-2 text-[#77736B] hover:text-[#273C8B] transition-colors"
+            aria-label="Admin panel"
           >
             <Lock className="w-4 h-4" />
           </button>
@@ -128,6 +131,7 @@ export const Header: React.FC = () => {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 text-[#201F1B] hover:text-[#273C8B] transition-colors"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -139,25 +143,27 @@ export const Header: React.FC = () => {
         <div className="sm:hidden bg-[#FAF6F1] border-b border-[#E3DED6] px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-200">
           <div className="flex flex-col space-y-2">
             {navLinks.map((link) => (
-              <button
+              <AppLink
                 key={link.name}
-                onClick={() => handleNavClick(link.page)}
+                to={PAGE_PATHS[link.page as keyof typeof PAGE_PATHS]}
+                onClick={() => setMobileMenuOpen(false)}
                 className={`text-left text-base font-medium py-2 border-b border-[#E3DED6]/50 ${
                   currentPage === link.page ? 'text-[#273C8B] font-bold' : 'text-[#201F1B]'
                 }`}
               >
                 {link.name}
-              </button>
+              </AppLink>
             ))}
           </div>
           <div className="pt-2">
-            <button
-              onClick={() => handleNavClick('contact')}
+            <AppLink
+              to="/contact"
+              onClick={() => setMobileMenuOpen(false)}
               className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#273C8B] text-white font-medium text-sm shadow-xs"
             >
               <span>Start a Project</span>
               <ArrowUpRight className="w-4 h-4" />
-            </button>
+            </AppLink>
           </div>
         </div>
       )}

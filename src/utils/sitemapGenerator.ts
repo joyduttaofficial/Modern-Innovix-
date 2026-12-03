@@ -1,4 +1,5 @@
 import { Project, Service, BlogPost, CompanyInfo } from '../types';
+import { SERVICE_PAGES, blogPath } from '../seo/meta.js';
 
 export interface SitemapEntry {
   loc: string;
@@ -64,7 +65,7 @@ export function generateSitemapEntries(options: GenerateSitemapOptions = {}): Si
   });
 
   entries.push({
-    loc: `${baseUrl}/#services`,
+    loc: `${baseUrl}/services`,
     lastmod: today,
     changefreq: 'weekly',
     priority: 0.9,
@@ -72,7 +73,7 @@ export function generateSitemapEntries(options: GenerateSitemapOptions = {}): Si
   });
 
   entries.push({
-    loc: `${baseUrl}/#projects`,
+    loc: `${baseUrl}/projects`,
     lastmod: today,
     changefreq: 'weekly',
     priority: 0.9,
@@ -80,7 +81,7 @@ export function generateSitemapEntries(options: GenerateSitemapOptions = {}): Si
   });
 
   entries.push({
-    loc: `${baseUrl}/#about`,
+    loc: `${baseUrl}/about`,
     lastmod: today,
     changefreq: 'monthly',
     priority: 0.8,
@@ -88,7 +89,7 @@ export function generateSitemapEntries(options: GenerateSitemapOptions = {}): Si
   });
 
   entries.push({
-    loc: `${baseUrl}/#blogs`,
+    loc: `${baseUrl}/blog`,
     lastmod: today,
     changefreq: 'daily',
     priority: 0.8,
@@ -96,47 +97,31 @@ export function generateSitemapEntries(options: GenerateSitemapOptions = {}): Si
   });
 
   entries.push({
-    loc: `${baseUrl}/#contact`,
+    loc: `${baseUrl}/contact`,
     lastmod: today,
     changefreq: 'monthly',
     priority: 0.8,
     title: 'Start a Project / Contact'
   });
 
-  // 2. Dynamic Services
-  if (options.services && options.services.length > 0) {
-    options.services.forEach((service) => {
-      entries.push({
-        loc: `${baseUrl}/#services?id=${encodeURIComponent(service.id)}`,
-        lastmod: today,
-        changefreq: 'weekly',
-        priority: 0.85,
-        category: 'Service',
-        title: service.title
-      });
+  // 2. Service pages (real URLs; Firestore service cards open as modals and have no URL)
+  SERVICE_PAGES.forEach((service: { slug: string; navTitle: string }) => {
+    entries.push({
+      loc: `${baseUrl}/services/${service.slug}`,
+      lastmod: today,
+      changefreq: 'monthly',
+      priority: 0.85,
+      category: 'Service',
+      title: service.navTitle
     });
-  }
-
-  // 3. Dynamic Projects
-  if (options.projects && options.projects.length > 0) {
-    options.projects.forEach((project) => {
-      entries.push({
-        loc: `${baseUrl}/#projects?id=${encodeURIComponent(project.id)}`,
-        lastmod: today,
-        changefreq: 'weekly',
-        priority: 0.85,
-        category: 'Project',
-        title: project.title
-      });
-    });
-  }
+  });
 
   // 4. Dynamic Blog Articles
   if (options.blogs && options.blogs.length > 0) {
     options.blogs.forEach((blog) => {
       if (blog.published !== false) {
         entries.push({
-          loc: `${baseUrl}/#blogs?id=${encodeURIComponent(blog.id)}`,
+          loc: `${baseUrl}${blogPath(blog)}`,
           lastmod: formatSitemapDate(blog.date),
           changefreq: 'weekly',
           priority: 0.8,

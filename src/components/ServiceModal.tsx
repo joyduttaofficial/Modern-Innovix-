@@ -66,7 +66,10 @@ export const ServiceModal: React.FC = () => {
             <div className="relative rounded-2xl border border-[#E3DED6] bg-[#FAF6F1] overflow-hidden aspect-16/9 group">
               <img
                 src={activeImage}
-                alt={activeServiceModal.title}
+                alt={`${activeServiceModal.title} work example`}
+                width={1200}
+                height={675}
+                decoding="async"
                 className="w-full h-full object-cover transition-all duration-300"
               />
               {gallery.length > 1 && (
@@ -106,7 +109,7 @@ export const ServiceModal: React.FC = () => {
                         : 'border-[#E3DED6] opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt={`Thumb #${idx + 1}`} className="w-full h-full object-cover" />
+                    <img src={img} alt={`${activeServiceModal.title} example ${idx + 1}`} width={64} height={48} loading="lazy" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

@@ -58,16 +58,16 @@ export const Hero: React.FC = () => {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#273C8B] opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#273C8B]"></span>
             </span>
-            <span className="text-xs font-semibold tracking-wider text-[#273C8B] uppercase font-mono">
-              SOFTWARE & DIGITAL SOLUTIONS — BANGLADESH, WORLDWIDE
-            </span>
+            <h1 className="text-xs font-semibold tracking-wider text-[#273C8B] uppercase font-mono">
+              Custom Software, Website Development &amp; Digital Marketing in Bangladesh
+            </h1>
           </motion.div>
         </FadeIn>
 
         {/* Main Headline & Staggered Hero Content */}
         <div className="max-w-4xl">
           <FadeIn immediate direction="up" delay={0.15}>
-            <h1 className="font-serif-display text-4xl sm:text-6xl lg:text-7xl font-bold text-[#201F1B] tracking-tight leading-[1.1] mb-6">
+            <p className="font-serif-display text-4xl sm:text-6xl lg:text-7xl font-bold text-[#201F1B] tracking-tight leading-[1.1] mb-6">
               {companyInfo.heroHeadline}{' '}
               <motion.span
                 initial={{ opacity: 0, y: 14 }}
@@ -77,7 +77,7 @@ export const Hero: React.FC = () => {
               >
                 {companyInfo.heroHighlightWord}
               </motion.span>
-            </h1>
+            </p>
           </FadeIn>
 
           <FadeIn immediate direction="up" delay={0.28}>
@@ -90,7 +90,7 @@ export const Hero: React.FC = () => {
           <FadeIn immediate direction="up" delay={0.4}>
             <div className="flex flex-wrap items-center gap-4 mb-12">
               <motion.a
-                href="#contact"
+                href="/contact"
                 onClick={(e) => {
                   e.preventDefault();
                   handleScroll('#contact');
@@ -104,7 +104,7 @@ export const Hero: React.FC = () => {
               </motion.a>
 
               <motion.a
-                href="#projects"
+                href="/projects"
                 onClick={(e) => {
                   e.preventDefault();
                   handleScroll('#projects');

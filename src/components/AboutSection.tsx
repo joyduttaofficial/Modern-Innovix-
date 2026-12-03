@@ -66,10 +66,14 @@ export const AboutSection: React.FC = () => {
               <div className="relative rounded-2xl overflow-hidden aspect-21/9 bg-[#FAF6F1] group">
                 <img
                   src={companyInfo.aboutImageUrl}
-                  alt="Modern Innovix Studio"
+                  alt="Modern Innovix company photo"
+                  width={1200}
+                  height={514}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop';
+                    (e.target as HTMLImageElement).style.visibility = 'hidden';
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-6 sm:p-10 text-white">
@@ -172,11 +176,15 @@ export const AboutSection: React.FC = () => {
                   className="rounded-2xl border border-[#E3DED6] bg-[#FAF6F1] overflow-hidden aspect-3/4 shadow-2xs relative group"
                 >
                   <img
-                    src={companyInfo.founderImageUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop'}
-                    alt={companyInfo.founderName || 'Joy Dutta'}
+                    src={companyInfo.founderImageUrl || '/brand/icon-512.png'}
+                    alt={`${companyInfo.founderName || 'Joy Dutta'}, founder of Modern Innovix`}
+                    width={600}
+                    height={800}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop';
+                      (e.target as HTMLImageElement).src = '/brand/icon-512.png';
                     }}
                   />
                   <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-[#FAF6F1]/95 backdrop-blur-xs border border-[#E3DED6]">

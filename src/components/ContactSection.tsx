@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
-import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, MessageSquare } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, MessageSquare, Clock } from 'lucide-react';
+import { BUSINESS } from '../seo/business.js';
 import { motion } from 'framer-motion';
 import { FadeIn, StaggerContainer, StaggerItem, HoverCard } from './AnimatedSection';
 
@@ -140,7 +141,7 @@ export const ContactSection: React.FC = () => {
                 {/* Email */}
                 <StaggerItem>
                   <motion.a
-                    href={`mailto:moderninnovix@gmail.com`}
+                    href={`mailto:${BUSINESS.email}`}
                     whileHover={{ x: 4, borderColor: '#1B6046' }}
                     className="flex items-center gap-4 p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]/80 transition-colors group cursor-pointer block"
                   >
@@ -150,7 +151,7 @@ export const ContactSection: React.FC = () => {
                     <div>
                       <div className="text-xs font-mono uppercase text-[#77736B]">Email Us</div>
                       <div className="text-sm font-semibold text-[#201F1B] group-hover:text-[#1B6046] transition-colors">
-                        moderninnovix@gmail.com
+                        {BUSINESS.email}
                       </div>
                     </div>
                   </motion.a>
@@ -179,15 +180,34 @@ export const ContactSection: React.FC = () => {
 
                 {/* Location */}
                 <StaggerItem>
-                  <div className="flex items-center gap-4 p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]/80">
+                  <motion.a
+                    href={BUSINESS.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ x: 4, borderColor: '#1B6046' }}
+                    className="flex items-center gap-4 p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]/80 transition-colors group cursor-pointer block"
+                  >
                     <div className="w-10 h-10 rounded-lg bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center shrink-0">
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-mono uppercase text-[#77736B]">Location</div>
-                      <div className="text-sm font-semibold text-[#201F1B]">
-                        {companyInfo.location}
-                      </div>
+                      <div className="text-xs font-mono uppercase text-[#77736B]">Office · Get directions</div>
+                      <address className="not-italic text-sm font-semibold text-[#201F1B] group-hover:text-[#1B6046] transition-colors">
+                        {BUSINESS.legalName}, {BUSINESS.addressDisplay}
+                      </address>
+                    </div>
+                  </motion.a>
+                </StaggerItem>
+
+                {/* Business hours */}
+                <StaggerItem>
+                  <div className="flex items-center gap-4 p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]/80">
+                    <div className="w-10 h-10 rounded-lg bg-[#1B6046]/10 text-[#1B6046] flex items-center justify-center shrink-0">
+                      <Clock className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-mono uppercase text-[#77736B]">Business Hours</div>
+                      <div className="text-sm font-semibold text-[#201F1B]">{BUSINESS.hoursDisplay}</div>
                     </div>
                   </div>
                 </StaggerItem>
@@ -292,10 +312,11 @@ export const ContactSection: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Full Name */}
                     <div>
-                      <label className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                      <label htmlFor="contact-fullName" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
                         Full Name <span className="text-[#1B6046]">*</span>
                       </label>
                       <input
+                        id="contact-fullName"
                         type="text"
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
@@ -307,10 +328,11 @@ export const ContactSection: React.FC = () => {
 
                     {/* Email */}
                     <div>
-                      <label className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                      <label htmlFor="contact-email" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
                         Email Address <span className="text-[#1B6046]">*</span>
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -324,10 +346,11 @@ export const ContactSection: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Phone / WhatsApp */}
                     <div>
-                      <label className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                      <label htmlFor="contact-phone" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
                         WhatsApp / Phone <span className="text-[#1B6046]">*</span>
                       </label>
                       <input
+                        id="contact-phone"
                         type="text"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -339,10 +362,11 @@ export const ContactSection: React.FC = () => {
 
                     {/* Company Name */}
                     <div>
-                      <label className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                      <label htmlFor="contact-company" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
                         Company Name (Optional)
                       </label>
                       <input
+                        id="contact-company"
                         type="text"
                         value={formData.company}
                         onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -355,10 +379,11 @@ export const ContactSection: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Service Dropdown */}
                     <div>
-                      <label className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                      <label htmlFor="contact-service" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
                         Service Required
                       </label>
                       <select
+                        id="contact-service"
                         value={formData.service}
                         onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors"
@@ -373,10 +398,11 @@ export const ContactSection: React.FC = () => {
 
                     {/* Budget Dropdown */}
                     <div>
-                      <label className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                      <label htmlFor="contact-budget" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
                         Estimated Budget
                       </label>
                       <select
+                        id="contact-budget"
                         value={formData.budget}
                         onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#1B6046] transition-colors"
@@ -392,10 +418,11 @@ export const ContactSection: React.FC = () => {
 
                   {/* Project Details */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                    <label htmlFor="contact-details" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
                       Project Details & Requirements <span className="text-[#1B6046]">*</span>
                     </label>
                     <textarea
+                        id="contact-details"
                       rows={4}
                       value={formData.details}
                       onChange={(e) => setFormData({ ...formData, details: e.target.value })}

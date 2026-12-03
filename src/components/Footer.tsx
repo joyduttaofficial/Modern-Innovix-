@@ -2,9 +2,11 @@ import React from 'react';
 import { useData } from '../context/DataContext';
 import { Lock } from 'lucide-react';
 import { NewsletterSignup } from './NewsletterSignup';
+import { AppLink } from './AppLink';
+import { BUSINESS } from '../seo/business.js';
 
 export const Footer: React.FC = () => {
-  const { companyInfo, setCurrentPage, setIsAdminOpen } = useData();
+  const { companyInfo, setIsAdminOpen } = useData();
 
   return (
     <footer className="bg-[#FAF6F1] border-t border-[#E3DED6] pt-16 pb-12">
@@ -22,7 +24,11 @@ export const Footer: React.FC = () => {
               {companyInfo.logoUrl ? (
                 <img
                   src={companyInfo.logoUrl}
-                  alt={companyInfo.name}
+                  alt={`${companyInfo.name} logo`}
+                  width={183}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="h-10 sm:h-12 w-auto max-w-[220px] object-contain shrink-0"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = 'none';
@@ -45,45 +51,63 @@ export const Footer: React.FC = () => {
             </p>
 
             <p className="text-xs text-[#77736B] leading-relaxed max-w-sm">
-              Modern Innovix is a technology company building digital platforms, custom software, and AI solutions for startups, enterprises, and organizations globally.
+              Modern Innovix is an IT company in Jashore, Bangladesh building custom software, business systems, websites and digital marketing for clients in Bangladesh and abroad.
             </p>
+
+            <address className="not-italic text-xs text-[#77736B] leading-relaxed space-y-1">
+              <div className="font-semibold text-[#201F1B]">{BUSINESS.legalName}</div>
+              <div>{BUSINESS.addressDisplay}</div>
+              <div>
+                <a href={`tel:${BUSINESS.phoneE164}`} className="hover:text-[#273C8B]">{BUSINESS.phoneDisplay}</a>
+                {' · '}
+                <a href={`mailto:${BUSINESS.email}`} className="hover:text-[#273C8B]">{BUSINESS.email}</a>
+              </div>
+              <div>{BUSINESS.hoursDisplay}</div>
+            </address>
           </div>
 
           {/* Services Links Column */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
+            <h2 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
               Services
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-[#77736B]">
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Custom Software Development</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Website Development</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">WordPress & E-Commerce</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">AI Solutions & Agentic LLMs</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Digital Marketing & SEO</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Graphic Design & Branding</button></li>
+              {[
+                ['custom-software-development', 'Custom Software Development'],
+                ['erp-software-development', 'ERP & Business Software'],
+                ['pos-software-development', 'POS Software'],
+                ['inventory-management-software', 'Inventory Management Software'],
+                ['website-development', 'Website Development'],
+                ['ecommerce-website-development', 'E-commerce Websites'],
+                ['seo-services', 'SEO Services'],
+                ['digital-marketing', 'Digital Marketing'],
+                ['graphic-design', 'Graphic Design'],
+              ].map(([slug, name]) => (
+                <li key={slug}><AppLink to={`/services/${slug}`} className="hover:text-[#273C8B] transition-colors">{name}</AppLink></li>
+              ))}
             </ul>
           </div>
 
           {/* Company Links Column */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
+            <h2 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
               Company
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-[#77736B]">
-              <li><button onClick={() => setCurrentPage('home')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Home</button></li>
-              <li><button onClick={() => setCurrentPage('projects')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Projects</button></li>
-              <li><button onClick={() => setCurrentPage('services')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Services</button></li>
-              <li><button onClick={() => setCurrentPage('about')} className="hover:text-[#273C8B] transition-colors cursor-pointer">About Us</button></li>
-              <li><button onClick={() => setCurrentPage('blogs')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Blogs & Insights</button></li>
-              <li><button onClick={() => setCurrentPage('contact')} className="hover:text-[#273C8B] transition-colors cursor-pointer">Contact</button></li>
+              <li><AppLink to="/" className="hover:text-[#273C8B] transition-colors">Home</AppLink></li>
+              <li><AppLink to="/projects" className="hover:text-[#273C8B] transition-colors">Portfolio</AppLink></li>
+              <li><AppLink to="/services" className="hover:text-[#273C8B] transition-colors">Services</AppLink></li>
+              <li><AppLink to="/about" className="hover:text-[#273C8B] transition-colors">About Us</AppLink></li>
+              <li><AppLink to="/blog" className="hover:text-[#273C8B] transition-colors">Blog</AppLink></li>
+              <li><AppLink to="/contact" className="hover:text-[#273C8B] transition-colors">Contact</AppLink></li>
             </ul>
           </div>
 
           {/* Social Links Column */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
+            <h2 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
               Social
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-[#77736B]">
               {companyInfo.facebook && <li><a href={companyInfo.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-[#273C8B] transition-colors">Facebook</a></li>}
               {companyInfo.linkedin && <li><a href={companyInfo.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-[#273C8B] transition-colors">LinkedIn</a></li>}
@@ -97,17 +121,13 @@ export const Footer: React.FC = () => {
         {/* Bottom Copyright & Admin trigger */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#77736B]">
           <div>
-            © {new Date().getFullYear()} Modern Innovix. All rights reserved. Built with precision.
+            © {new Date().getFullYear()} {BUSINESS.legalName}. All rights reserved.
           </div>
 
           <div className="flex items-center gap-4">
-            <a href="#privacy" onClick={(e) => e.preventDefault()} className="hover:text-[#273C8B] transition-colors">
+            <AppLink to="/privacy-policy" className="hover:text-[#273C8B] transition-colors">
               Privacy Policy
-            </a>
-            <span>·</span>
-            <a href="#terms" onClick={(e) => e.preventDefault()} className="hover:text-[#273C8B] transition-colors">
-              Terms of Service
-            </a>
+            </AppLink>
             <span>·</span>
             <button
               onClick={() => setIsAdminOpen(true)}

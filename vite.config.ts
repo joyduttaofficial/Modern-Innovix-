@@ -45,6 +45,12 @@ export default defineConfig(() => {
       manifest: true,
       rollupOptions: {
         output: {
+          // Separate rarely-changing vendor code so it stays cached between deploys.
+          manualChunks(id) {
+            if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) return 'firebase';
+            if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion')) return 'motion';
+            if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) return 'react';
+          },
           // Explicit content hash in file output names for JS entry points, chunks, and CSS/assets
           entryFileNames: 'assets/[name].[hash].js',
           chunkFileNames: 'assets/[name].[hash].js',

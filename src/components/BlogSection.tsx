@@ -3,9 +3,11 @@ import { useData } from '../context/DataContext';
 import { BookOpen, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { FadeIn, StaggerContainer, StaggerItem } from './AnimatedSection';
+import { AppLink } from './AppLink';
+import { blogPath } from '../seo/meta.js';
 
 export const BlogSection: React.FC = () => {
-  const { blogs, setActiveBlogModal } = useData();
+  const { blogs, navigate } = useData();
 
   const publishedBlogs = blogs.filter((b) => b.published);
 
@@ -42,7 +44,7 @@ export const BlogSection: React.FC = () => {
                 }}
                 transition={{ duration: 0.25, ease: 'easeOut' }}
                 className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl overflow-hidden shadow-2xs transition-colors duration-300 flex flex-col justify-between h-full group cursor-pointer"
-                onClick={() => setActiveBlogModal(blog)}
+                onClick={() => navigate(blogPath(blog))}
               >
                 <div>
                   {/* Image Container */}
@@ -50,6 +52,10 @@ export const BlogSection: React.FC = () => {
                     <img
                       src={blog.imageUrl}
                       alt={blog.title}
+                      width={800}
+                      height={500}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;
@@ -70,12 +76,12 @@ export const BlogSection: React.FC = () => {
                         {blog.readTime}
                       </span>
                       <span>·</span>
-                      <span>{blog.date}</span>
+                      <span>{blog.isoDate ? <time dateTime={blog.isoDate}>{blog.date}</time> : blog.date}</span>
                     </div>
 
                     {/* Title */}
                     <h3 className="font-serif-display text-xl font-bold text-[#201F1B] mb-3 group-hover:text-[#1B6046] transition-colors leading-snug">
-                      {blog.title}
+                      <AppLink to={blogPath(blog)} onClick={(e) => e.stopPropagation()}>{blog.title}</AppLink>
                     </h3>
 
                     {/* Short Description */}
@@ -87,16 +93,15 @@ export const BlogSection: React.FC = () => {
 
                 {/* Action Button */}
                 <div className="px-6 pb-6 pt-0">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveBlogModal(blog);
-                    }}
+                  <AppLink
+                    to={blogPath(blog)}
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label={`Read article: ${blog.title}`}
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] group-hover:bg-[#1B6046] group-hover:text-white group-hover:border-[#1B6046] transition-all cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Read Article</span>
-                  </button>
+                  </AppLink>
                 </div>
 
               </motion.div>

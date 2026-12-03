@@ -74,7 +74,11 @@ export const SelectedWork: React.FC = () => {
                       <div className="relative aspect-16/10 bg-[#FAF6F1] overflow-hidden">
                         <img
                           src={project.mockupUrl}
-                          alt={project.title}
+                          alt={`${project.title.trim()} – ${project.category.trim()} screenshot`}
+                          width={1200}
+                          height={750}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-700"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;

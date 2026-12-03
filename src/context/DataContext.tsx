@@ -9,6 +9,7 @@ import {
   initialBlogs
 } from '../data/initialData';
 import { db, testFirestoreConnection } from '../lib/firebase';
+import { resolveRoute, getRedirect, PAGE_PATHS, LEGACY_HASHES } from '../seo/meta.js';
 import {
   collection,
   addDoc,
@@ -28,6 +29,9 @@ interface DataContextType {
   blogs: BlogPost[];
   inquiries: ProjectInquiry[];
   currentPage: PageType;
+  currentPath: string;
+  currentRoute: ReturnType<typeof resolveRoute>;
+  navigate: (path: string) => void;
   isAdminOpen: boolean;
   isAdminAuthenticated: boolean;
   activeProjectModal: Project | null;
@@ -68,7 +72,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [blogs, setBlogs] = useState<BlogPost[]>(initialBlogs);
   const [inquiries, setInquiries] = useState<ProjectInquiry[]>([]);
 
-  const [currentPage, setCurrentPageState] = useState<PageType>('home');
+  const [currentPath, setCurrentPath] = useState<string>(() => {
+    if (typeof window === 'undefined') return '/';
+    // Upgrade legacy hash links such as /#services to /services before first render.
+    const hash = window.location.hash.replace('#', '') as keyof typeof LEGACY_HASHES;
+    if (window.location.pathname === '/' && LEGACY_HASHES[hash]) {
+      window.history.replaceState(null, '', LEGACY_HASHES[hash]);
+      return LEGACY_HASHES[hash];
+    }
+    return getRedirect(window.location.pathname) || window.location.pathname;
+  });
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
 
@@ -258,29 +271,54 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  // Sync state with URL hash navigation (#services, #projects, etc.)
+  // Path-based routing (/services, /blog/<slug>, ...). Real URLs are crawlable,
+  // unlike the old #hash navigation.
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '') as PageType;
-      const validPages: PageType[] = ['home', 'services', 'projects', 'about', 'blogs', 'contact'];
-      if (validPages.includes(hash)) {
-        setCurrentPageState(hash);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (!hash) {
-        setCurrentPageState('home');
+    const onPop = () => setCurrentPath(window.location.pathname);
+    // Old in-page links like href="#services" on an already-open page.
+    const onHash = () => {
+      const hash = window.location.hash.replace('#', '') as keyof typeof LEGACY_HASHES;
+      if (window.location.pathname === '/' && LEGACY_HASHES[hash]) {
+        window.history.replaceState(null, '', LEGACY_HASHES[hash]);
+        setCurrentPath(LEGACY_HASHES[hash]);
+        window.scrollTo({ top: 0 });
       }
     };
-
-    handleHashChange();
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onHash);
+    };
   }, []);
 
-  const setCurrentPage = (page: PageType) => {
-    setCurrentPageState(page);
-    window.location.hash = page;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const navigate = (path: string) => {
+    const url = new URL(path, window.location.origin);
+    if (url.origin !== window.location.origin) {
+      window.location.href = path;
+      return;
+    }
+    if (url.pathname + url.hash !== window.location.pathname + window.location.hash) {
+      window.history.pushState(null, '', url.pathname + url.hash);
+    }
+    setCurrentPath(url.pathname);
+    setActiveServiceModal(null);
+    setActiveBlogModal(null);
+    setActiveProjectModal(null);
+    if (url.hash) {
+      requestAnimationFrame(() => document.querySelector(url.hash)?.scrollIntoView({ behavior: 'smooth' }));
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
+
+  const setCurrentPage = (page: PageType) => {
+    const target = (PAGE_PATHS as Record<string, string>)[page] || '/';
+    navigate(target);
+  };
+
+  const currentRoute = resolveRoute(currentPath, blogs);
+  const currentPage = currentRoute.page as PageType;
 
   // Load from local storage on mount as fallback
   useEffect(() => {
@@ -552,6 +590,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         blogs,
         inquiries,
         currentPage,
+        currentPath,
+        currentRoute,
+        navigate,
         isAdminOpen,
         isAdminAuthenticated,
         activeProjectModal,
