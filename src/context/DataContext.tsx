@@ -8,7 +8,7 @@ import {
   initialFaqs,
   initialBlogs
 } from '../data/initialData';
-import { db, testFirestoreConnection, estimateDocBytes, MAX_DOC_BYTES, describeSaveError, withTimeout } from '../lib/firebase';
+import { db, auth, testFirestoreConnection, estimateDocBytes, MAX_DOC_BYTES, describeSaveError, withTimeout } from '../lib/firebase';
 import { resolveRoute, getRedirect, PAGE_PATHS, LEGACY_HASHES } from '../seo/meta.js';
 import {
   collection,
@@ -19,6 +19,13 @@ import {
   deleteDoc,
   onSnapshot
 } from 'firebase/firestore';
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  sendEmailVerification,
+  User
+} from 'firebase/auth';
 
 interface DataContextType {
   companyInfo: CompanyInfo;
@@ -42,8 +49,12 @@ interface DataContextType {
   setActiveProjectModal: (project: Project | null) => void;
   setActiveServiceModal: (service: Service | null) => void;
   setActiveBlogModal: (blog: BlogPost | null) => void;
-  loginAdmin: (password: string) => boolean;
-  logoutAdmin: () => void;
+  adminEmail: string | null;
+  adminAuthIssue: AdminAuthIssue;
+  loginAdmin: (email: string, password: string) => Promise<void>;
+  logoutAdmin: () => Promise<void>;
+  resendAdminVerification: () => Promise<void>;
+  recheckAdminVerification: () => Promise<void>;
   updateCompanyInfo: (info: Partial<CompanyInfo>) => Promise<void>;
   addProject: (project: Omit<Project, 'id'>) => Promise<void>;
   updateProject: (id: string, project: Partial<Project>) => Promise<void>;
@@ -64,70 +75,29 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_KEY = 'modern_innovix_data_v1';
 
-// SHA-256 digest of the Super Admin password so plaintext never appears in client code.
-const SUPER_ADMIN_PASSWORD_HASH = '9e158f3373d26488c316c7759bce4a083fff2d7b4d0e0fe3bd7a1b4ba413a3e3';
+// Only these Google/Firebase accounts may use the Super Admin CMS. The same list
+// is enforced by firestore.rules, which is what actually protects the data.
+export const ADMIN_EMAILS = ['moderninnovix@gmail.com', 'joydutta398878@gmail.com'];
 
-function sha256Hex(input: string): string {
-  const rightRotate = (value: number, amount: number) => (value >>> amount) | (value << (32 - amount));
-  const maxWord = Math.pow(2, 32);
-  let result = '';
-  const words: number[] = [];
-  const bytes = new TextEncoder().encode(input);
-  const bitLength = bytes.length * 8;
-  let hash: number[] = [];
-  const k: number[] = [];
-  let primeCounter = 0;
-  const isComposite: Record<number, number> = {};
-  for (let candidate = 2; primeCounter < 64; candidate++) {
-    if (!isComposite[candidate]) {
-      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
-      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
-    }
+export type AdminAuthIssue = 'unverified' | 'not-admin' | null;
+
+function describeAuthError(err: unknown): string {
+  const code = (err as { code?: string })?.code || '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+    case 'auth/invalid-email':
+      return 'Wrong email or password.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Wait a few minutes, or reset your password from the Firebase console.';
+    case 'auth/operation-not-allowed':
+      return 'Email/Password sign-in is not enabled in Firebase (Authentication → Sign-in method).';
+    case 'auth/network-request-failed':
+      return 'No internet connection. Check your connection and try again.';
+    default:
+      return err instanceof Error ? err.message : String(err);
   }
-  const padded = Array.from(bytes);
-  padded.push(0x80);
-  while (padded.length % 64 !== 56) padded.push(0);
-  for (let i = 0; i < padded.length; i += 4) {
-    words.push((padded[i] << 24) | (padded[i + 1] << 16) | (padded[i + 2] << 8) | padded[i + 3]);
-  }
-  words.push(Math.floor(bitLength / maxWord) | 0);
-  words.push(bitLength | 0);
-  for (let j = 0; j < words.length; j += 16) {
-    const w = words.slice(j, j + 16);
-    const oldHash = hash.slice(0, 8);
-    hash = hash.slice(0, 8);
-    for (let i = 0; i < 64; i++) {
-      const w15 = w[i - 15], w2 = w[i - 2];
-      const a = hash[0], e = hash[4];
-      const temp1 =
-        hash[7] +
-        (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
-        ((e & hash[5]) ^ (~e & hash[6])) +
-        k[i] +
-        (w[i] =
-          i < 16
-            ? w[i]
-            : (w[i - 16] +
-                (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
-                w[i - 7] +
-                (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
-              0);
-      const temp2 =
-        (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
-        ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-      hash = [(temp1 + temp2) | 0].concat(hash);
-      hash[4] = (hash[4] + temp1) | 0;
-    }
-    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-  }
-  for (let i = 0; i < 8; i++) {
-    for (let j = 3; j + 1; j--) {
-      const b = (hash[i] >> (j * 8)) & 255;
-      result += (b < 16 ? '0' : '') + b.toString(16);
-    }
-  }
-  return result;
 }
 
 /** Throws a readable error if a record would exceed Firestore's 1 MiB document limit. */
@@ -184,7 +154,22 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return getRedirect(window.location.pathname) || window.location.pathname;
   });
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
+  const [adminUser, setAdminUser] = useState<User | null>(null);
+  const [verifiedTick, setVerifiedTick] = useState(0);
+  const adminEmail = adminUser?.email?.toLowerCase() || null;
+  const isListedAdmin = !!adminEmail && ADMIN_EMAILS.includes(adminEmail);
+  const isAdminAuthenticated = isListedAdmin && !!adminUser?.emailVerified;
+  const adminAuthIssue: AdminAuthIssue = !adminUser
+    ? null
+    : !isListedAdmin
+      ? 'not-admin'
+      : !adminUser.emailVerified
+        ? 'unverified'
+        : null;
+  void verifiedTick; // forces a re-render after user.reload()
+
+  // Firebase keeps the admin signed in on this browser until they log out.
+  useEffect(() => onAuthStateChanged(auth, (user) => setAdminUser(user)), []);
 
   const [activeProjectModal, setActiveProjectModal] = useState<Project | null>(null);
   const [activeServiceModal, setActiveServiceModal] = useState<Service | null>(null);
@@ -495,20 +480,42 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     safeSave();
   }, [companyInfo, projects, services, statistics, faqs, blogs]);
 
-  // Super Admin password authentication (works across all browsers & domains)
-  const loginAdmin = (password: string): boolean => {
-    const trimmed = password.trim();
-    if (!trimmed) return false;
-    if (sha256Hex(trimmed) === SUPER_ADMIN_PASSWORD_HASH) {
-      setIsAdminAuthenticated(true);
-      return true;
+  // Super Admin sign-in with a Firebase account (Authentication → Users).
+  const loginAdmin = async (email: string, password: string) => {
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const signedInEmail = cred.user.email?.toLowerCase() || '';
+      if (!ADMIN_EMAILS.includes(signedInEmail)) {
+        await signOut(auth);
+        throw new Error('This account is not allowed to use the Super Admin CMS.');
+      }
+    } catch (err) {
+      throw new Error(describeAuthError(err));
     }
-    return false;
   };
 
-  const logoutAdmin = () => {
-    setIsAdminAuthenticated(false);
+  const logoutAdmin = async () => {
+    await signOut(auth);
     setInquiries([]);
+  };
+
+  const resendAdminVerification = async () => {
+    if (!auth.currentUser) return;
+    try {
+      await sendEmailVerification(auth.currentUser);
+    } catch (err) {
+      throw new Error(describeAuthError(err));
+    }
+  };
+
+  // After clicking the link in the verification email: refresh the account and its token
+  // so Firestore sees email_verified = true.
+  const recheckAdminVerification = async () => {
+    if (!auth.currentUser) return;
+    await auth.currentUser.reload();
+    await auth.currentUser.getIdToken(true);
+    setAdminUser(auth.currentUser);
+    setVerifiedTick((n) => n + 1);
   };
 
   // Company Info Update (Live Firestore Sync). Throws if the save fails.
@@ -659,8 +666,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveProjectModal,
         setActiveServiceModal,
         setActiveBlogModal,
+        adminEmail,
+        adminAuthIssue,
         loginAdmin,
         logoutAdmin,
+        resendAdminVerification,
+        recheckAdminVerification,
         updateCompanyInfo,
         addProject,
         updateProject,

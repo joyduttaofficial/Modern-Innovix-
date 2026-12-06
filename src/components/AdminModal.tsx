@@ -40,8 +40,12 @@ export const AdminModal: React.FC = () => {
     isAdminOpen,
     setIsAdminOpen,
     isAdminAuthenticated,
+    adminEmail,
+    adminAuthIssue,
     loginAdmin,
     logoutAdmin,
+    resendAdminVerification,
+    recheckAdminVerification,
     companyInfo,
     updateCompanyInfo,
     inquiries,
@@ -113,7 +117,10 @@ export const AdminModal: React.FC = () => {
 
   const formatKb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 
+  const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [authNotice, setAuthNotice] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const [activeTab, setActiveTab] = useState<'info' | 'inquiries' | 'services' | 'projects' | 'blogs' | 'stats' | 'sitemap' | 'system'>('info');
@@ -157,15 +164,35 @@ export const AdminModal: React.FC = () => {
 
   if (!isAdminOpen) return null;
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
-    const ok = loginAdmin(passwordInput);
-    if (!ok) {
-      setAuthError('Invalid Super Admin password. Please verify and try again.');
-    } else {
+    setAuthNotice('');
+    setIsSigningIn(true);
+    try {
+      await loginAdmin(emailInput, passwordInput);
       setPasswordInput('');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setIsSigningIn(false);
     }
+  };
+
+  const handleResendVerification = async () => {
+    setAuthError('');
+    try {
+      await resendAdminVerification();
+      setAuthNotice(`Verification email sent to ${adminEmail}. Open it, click the link, then press "I've verified".`);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handleRecheck = async () => {
+    setAuthError('');
+    await recheckAdminVerification();
+    setAuthNotice('Still not verified. Click the link in the email first, then try again.');
   };
 
   const handleSaveProject = async (e: React.FormEvent) => {
@@ -245,7 +272,7 @@ export const AdminModal: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            {isAdminAuthenticated && (
+            {(isAdminAuthenticated || adminAuthIssue) && (
               <button
                 onClick={logoutAdmin}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E3DED6]/50 text-xs text-[#201F1B] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
@@ -278,10 +305,36 @@ export const AdminModal: React.FC = () => {
                 Super Admin Login
               </h4>
               <p className="text-xs text-[#77736B] mt-1">
-                Enter the Super Admin password to manage Modern Innovix settings, multi-photo galleries, services, and client inquiries.
+                Sign in with the Super Admin account to manage Modern Innovix settings, multi-photo galleries, services, and client inquiries.
               </p>
             </div>
 
+            {authNotice && (
+              <div className="p-3 rounded-xl bg-[#273C8B]/10 text-[#273C8B] text-xs font-medium text-center" role="status">
+                {authNotice}
+              </div>
+            )}
+
+            {adminAuthIssue === 'unverified' ? (
+              <div className="space-y-3 text-left">
+                {authError && (
+                  <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium text-center" role="alert">{authError}</div>
+                )}
+                <p className="text-xs text-[#201F1B]">
+                  Signed in as <strong>{adminEmail}</strong>, but this email address is not verified yet. Verify it once to unlock the CMS.
+                </p>
+                <button type="button" onClick={handleResendVerification} className="w-full py-2.5 rounded-full bg-[#273C8B] text-white font-semibold text-xs cursor-pointer">
+                  Send verification email
+                </button>
+                <button type="button" onClick={handleRecheck} className="w-full py-2.5 rounded-full bg-[#E3DED6] text-[#201F1B] font-semibold text-xs cursor-pointer">
+                  I've verified, continue
+                </button>
+              </div>
+            ) : adminAuthIssue === 'not-admin' ? (
+              <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium text-center" role="alert">
+                {adminEmail} is not a Super Admin account. Log out and sign in with the admin account.
+              </div>
+            ) : (
             <form onSubmit={handleLogin} className="space-y-4 text-left">
               {authError && (
                 <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium text-center" role="alert">
@@ -290,8 +343,28 @@ export const AdminModal: React.FC = () => {
               )}
 
               <div>
+                <label htmlFor="super-admin-email" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
+                  Admin Email
+                </label>
+                <input
+                  id="super-admin-email"
+                  type="email"
+                  value={emailInput}
+                  onChange={(e) => {
+                    setEmailInput(e.target.value);
+                    if (authError) setAuthError('');
+                  }}
+                  placeholder="moderninnovix@gmail.com"
+                  autoComplete="username"
+                  autoFocus
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
+                  required
+                />
+              </div>
+
+              <div>
                 <label htmlFor="super-admin-password" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
-                  Super Admin Password
+                  Password
                 </label>
                 <div className="relative">
                   <input
@@ -302,9 +375,8 @@ export const AdminModal: React.FC = () => {
                       setPasswordInput(e.target.value);
                       if (authError) setAuthError('');
                     }}
-                    placeholder="Enter Super Admin password"
+                    placeholder="Enter password"
                     autoComplete="current-password"
-                    autoFocus
                     className="w-full px-4 py-2.5 pr-11 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
                     required
                   />
@@ -321,11 +393,13 @@ export const AdminModal: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-[#273C8B] text-white font-semibold text-xs hover:bg-[#1E2F70] transition-colors shadow-xs cursor-pointer"
+                disabled={isSigningIn}
+                className="w-full py-3 rounded-full bg-[#273C8B] text-white font-semibold text-xs hover:bg-[#1E2F70] transition-colors shadow-xs cursor-pointer disabled:opacity-60"
               >
-                Unlock Super Admin CMS
+                {isSigningIn ? 'Signing in…' : 'Sign In to Super Admin CMS'}
               </button>
             </form>
+            )}
           </div>
         ) : (
           /* Authenticated Dashboard Screen */
