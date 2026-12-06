@@ -30,6 +30,21 @@ const CANONICAL_HOST = new URL(SITE_URL).host;
 const GA_ID = process.env.GA_MEASUREMENT_ID || '';
 const GSC_TOKEN = process.env.GOOGLE_SITE_VERIFICATION || '';
 
+// Google AdSense. The publisher ID is public (it appears in every ad tag), so
+// a default is fine; override with ADSENSE_PUBLISHER_ID if it ever changes.
+const ADSENSE_ID = /^ca-pub-\d{10,20}$/.test(process.env.ADSENSE_PUBLISHER_ID || '')
+  ? process.env.ADSENSE_PUBLISHER_ID
+  : 'ca-pub-6197573010989672';
+// Subdomains with their own ads.txt (IAB ads.txt 1.1 "subdomain=" directive).
+const ADS_TXT_SUBDOMAINS = ['nextnews.moderninnovix.com'];
+
+function adsenseHeadTags() {
+  return [
+    `<meta name="google-adsense-account" content="${ADSENSE_ID}">`,
+    `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ID}" crossorigin="anonymous"></script>`,
+  ].join('\n    ');
+}
+
 let template = '';
 try {
   template = fs.readFileSync(indexHtml, 'utf8');
@@ -102,6 +117,14 @@ app.use((_req, res, next) => {
   next();
 });
 
+app.get('/ads.txt', (_req, res) => {
+  res.type('text/plain').set('Cache-Control', 'public, max-age=3600');
+  const pub = ADSENSE_ID.replace(/^ca-/, '');
+  res.send(
+    [`google.com, ${pub}, DIRECT, f08c47fec0942fa0`, ...ADS_TXT_SUBDOMAINS.map((d) => `subdomain=${d}`)].join('\n') + '\n',
+  );
+});
+
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain').set('Cache-Control', 'public, max-age=3600');
   res.send(`User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
@@ -146,7 +169,7 @@ app.get('*', (req, res) => {
   const route = resolveRoute(req.path, blogCache.posts);
   const meta = getRouteMeta(route);
   const head = renderHeadTags(meta, { gaId: GA_ID, gscToken: GSC_TOKEN });
-  const html = template.replace('<!--seo-head-->', head);
+  const html = template.replace('<!--seo-head-->', `${head}\n    ${adsenseHeadTags()}`);
   res.status(meta.status).set('Cache-Control', noCache).type('html').send(html);
 });
 
