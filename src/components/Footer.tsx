@@ -20,30 +20,28 @@ export const Footer: React.FC = () => {
           
           {/* Brand Column */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="flex items-center">
+            <div className="flex items-center gap-3">
               {companyInfo.logoUrl ? (
                 <img
                   src={companyInfo.logoUrl}
                   alt={`${companyInfo.name} logo`}
-                  width={183}
+                  width={48}
                   height={48}
                   loading="lazy"
                   decoding="async"
-                  className="h-10 sm:h-12 w-auto max-w-[220px] object-contain shrink-0"
+                  className="h-11 sm:h-12 w-auto max-w-[140px] object-contain shrink-0"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = 'none';
                   }}
                 />
               ) : (
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#273C8B] flex items-center justify-center text-white font-serif-display font-bold text-lg shrink-0">
-                    M
-                  </div>
-                  <span className="font-serif-display text-2xl font-bold tracking-tight text-[#201F1B]">
-                    {companyInfo.name}
-                  </span>
+                <div className="w-9 h-9 rounded-lg bg-[#273C8B] flex items-center justify-center text-white font-serif-display font-bold text-lg shrink-0">
+                  M
                 </div>
               )}
+              <span className="font-serif-display text-2xl font-bold tracking-tight text-[#201F1B]">
+                {companyInfo.name}
+              </span>
             </div>
             
             <p className="text-base font-serif-display italic text-[#273C8B] font-normal">

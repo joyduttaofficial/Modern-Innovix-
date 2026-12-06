@@ -182,7 +182,7 @@ function organizationNode() {
     name: BUSINESS.legalName,
     alternateName: BUSINESS.name,
     url: `${SITE_URL}/`,
-    logo: { '@type': 'ImageObject', url: BUSINESS.logo, width: 600, height: 157 },
+    logo: { '@type': 'ImageObject', url: BUSINESS.logo, width: 512, height: 512 },
     image: BUSINESS.ogImage,
     description: STATIC_PAGES.home.description,
     email: BUSINESS.email,

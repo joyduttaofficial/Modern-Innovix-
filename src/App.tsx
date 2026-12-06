@@ -9,6 +9,7 @@ import { SelectedWork } from './components/SelectedWork';
 import { ServicesSection } from './components/ServicesSection';
 import { ProcessSection } from './components/ProcessSection';
 import { AboutSection } from './components/AboutSection';
+import { TestimonialsSection } from './components/TestimonialsSection';
 import { FaqSection } from './components/FaqSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
@@ -68,6 +69,7 @@ const MainContent: React.FC = () => {
               <ServicesDirectory />
               <ProcessSection />
               <AboutSection />
+              <TestimonialsSection />
               <FaqSection />
               <BlogSection />
               <ContactSection />

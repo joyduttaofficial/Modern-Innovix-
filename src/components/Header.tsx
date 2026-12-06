@@ -41,35 +41,26 @@ export const Header: React.FC = () => {
           aria-label={`${companyInfo.name} home`}
           className="flex items-center group cursor-pointer"
         >
-          {companyInfo.logoUrl ? (
-            <img
-              src={companyInfo.logoUrl}
-              alt={`${companyInfo.name} logo`}
-              width={183}
-              height={48}
-              fetchPriority="high"
-              decoding="async"
-              className="h-10 sm:h-12 w-auto max-w-[220px] object-contain shrink-0 group-hover:scale-105 transition-transform"
-              onError={(e) => {
-                // Fallback if image fails to load
-                (e.target as HTMLElement).style.display = 'none';
-              }}
-            />
-          ) : (
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#273C8B] flex items-center justify-center text-white font-serif-display font-bold text-lg shadow-xs group-hover:scale-105 transition-transform shrink-0">
+          <div className="flex items-center">
+            {companyInfo.logoUrl ? (
+              <img
+                src={companyInfo.logoUrl}
+                alt={`${companyInfo.name} logo`}
+                width={44}
+                height={44}
+                fetchPriority="high"
+                decoding="async"
+                className="h-10 sm:h-11 w-auto max-w-[140px] object-contain shrink-0 group-hover:scale-105 transition-transform"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-lg bg-[#273C8B] flex items-center justify-center text-white font-serif-display font-bold text-lg shadow-xs group-hover:scale-105 transition-transform shrink-0">
                 M
               </div>
-              <div className="flex flex-col">
-                <span className="font-serif-display text-xl sm:text-2xl font-bold tracking-tight text-[#201F1B] leading-none">
-                  {companyInfo.name}
-                </span>
-                <span className="text-[10px] tracking-widest text-[#77736B] uppercase mt-0.5 font-medium">
-                  Software & AI Studio
-                </span>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </AppLink>
 
         {/* Desktop Navigation Links */}

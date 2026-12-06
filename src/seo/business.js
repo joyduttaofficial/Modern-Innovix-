@@ -29,7 +29,7 @@ export const BUSINESS = {
   },
   hoursDisplay: 'Saturday – Thursday, 9:00 AM – 6:00 PM (BST). Friday closed.',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Rail+Road%2C+Jashore+7400%2C+Bangladesh',
-  logo: `${SITE_URL}/brand/modern-innovix-logo.png`,
+  logo: `${SITE_URL}/assets/aistudio/cropped-MI-Logo-_c3a49480.png`,
   ogImage: `${SITE_URL}/brand/modern-innovix-og.jpg`,
   // Social profiles are not listed here until the owner confirms each one.
   sameAs: [],

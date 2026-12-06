@@ -176,15 +176,15 @@ export const AboutSection: React.FC = () => {
                   className="rounded-2xl border border-[#E3DED6] bg-[#FAF6F1] overflow-hidden aspect-3/4 shadow-2xs relative group"
                 >
                   <img
-                    src={companyInfo.founderImageUrl || '/brand/icon-512.png'}
+                    src={companyInfo.founderImageUrl || '/assets/aistudio/cropped-MI-Logo-_c3a49480.png'}
                     alt={`${companyInfo.founderName || 'Joy Dutta'}, founder of Modern Innovix`}
                     width={600}
                     height={800}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className={`w-full h-full ${companyInfo.founderImageUrl ? 'object-cover' : 'object-contain p-10 bg-white'} group-hover:scale-105 transition-transform duration-500`}
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/brand/icon-512.png';
+                      (e.target as HTMLImageElement).src = '/assets/aistudio/cropped-MI-Logo-_c3a49480.png';
                     }}
                   />
                   <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-[#FAF6F1]/95 backdrop-blur-xs border border-[#E3DED6]">

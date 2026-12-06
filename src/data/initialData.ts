@@ -2,7 +2,7 @@ import { Project, Service, FaqItem, Statistic, CompanyInfo } from '../types';
 
 export const initialCompanyInfo: CompanyInfo = {
   name: "Modern Innovix",
-  logoUrl: "/brand/modern-innovix-logo.png",
+  logoUrl: "/assets/aistudio/cropped-MI-Logo-_c3a49480.png",
   tagline: "Innovative Software. Smarter Business. Better Future.",
   altHeroMessage: "Building Smarter Businesses Through Technology",
   brandPositioning: "Modern Innovix is a technology company specializing in custom software development, web applications, ERP solutions, and digital transformation for businesses.",
