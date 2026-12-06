@@ -65,11 +65,19 @@ function refreshBlogs() {
   } catch {
     return;
   }
-  const url = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/${cfg.firestoreDatabaseId || '(default)'}/documents/blog_posts?pageSize=200&key=${cfg.apiKey}`;
-  fetch(url)
+  // A plain REST "list" is refused by the security rules (403), so use runQuery
+  // with an explicit limit, which the rules allow (limit <= 200).
+  const url = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/${cfg.firestoreDatabaseId || '(default)'}/documents:runQuery?key=${cfg.apiKey}`;
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'blog_posts' }], limit: 200 } }),
+  })
     .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (!data || !Array.isArray(data.documents)) return;
+    .then((rows) => {
+      const documents = Array.isArray(rows) ? rows.map((row) => row.document).filter(Boolean) : [];
+      if (!documents.length) return;
+      const data = { documents };
       const val = (f) => (f ? f.stringValue ?? f.booleanValue ?? f.timestampValue ?? null : null);
       const remote = data.documents.map((d) => {
         const f = d.fields || {};

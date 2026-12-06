@@ -79,29 +79,45 @@ export const ContactSection: React.FC = () => {
       `---\nSubmitted via Modern Innovix Website`
     );
 
-    // Save to DataContext (and local storage state / Admin Inbox)
-    setTimeout(() => {
-      addInquiry(formData);
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-
-      // Trigger mailto client dispatch to guaranteed recipients
+    const openMailto = () => {
       try {
         window.open(`mailto:${recipientEmails}?subject=${emailSubject}&body=${emailBody}`, '_blank');
       } catch {
-        // Fallback
+        // Mail client not available.
       }
+    };
 
-      setFormData({
-        fullName: '',
-        email: '',
-        phone: '',
-        company: '',
-        service: 'Custom Software Development',
-        budget: '$500 – $1,000',
-        details: ''
-      });
-    }, 800);
+    // Save to Firestore (Admin Inbox). Only show success once the server confirms.
+    void (async () => {
+      try {
+        await addInquiry({
+          ...formData,
+          fullName: formData.fullName.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
+          company: formData.company.trim(),
+          details: formData.details.trim()
+        });
+        setIsSubmitted(true);
+        openMailto();
+        setFormData({
+          fullName: '',
+          email: '',
+          phone: '',
+          company: '',
+          service: 'Custom Software Development',
+          budget: '$500 – $1,000',
+          details: ''
+        });
+      } catch {
+        setErrorMessage(
+          `Sorry, we couldn't submit your inquiry right now. Please email us at ${companyInfo.email} or message us on WhatsApp at ${companyInfo.whatsapp}.`
+        );
+        openMailto();
+      } finally {
+        setIsSubmitting(false);
+      }
+    })();
   };
 
   return (

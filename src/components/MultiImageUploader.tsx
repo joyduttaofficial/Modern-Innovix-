@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Upload, X, Plus, Image as ImageIcon, Link as LinkIcon, Check } from 'lucide-react';
-import { compressImageFile } from '../utils/imageCompressor';
+import { compressImageFile, IMAGE_LIMITS } from '../utils/imageCompressor';
 
 interface MultiImageUploaderProps {
   label: string;
   description?: string;
   images: string[];
   onChange: (newImages: string[]) => void;
+  onError?: (message: string) => void;
   maxImages?: number;
 }
 
@@ -15,7 +16,8 @@ export const MultiImageUploader: React.FC<MultiImageUploaderProps> = ({
   description = 'Upload multiple photos or paste image links to add to this gallery.',
   images = [],
   onChange,
-  maxImages = 12,
+  onError,
+  maxImages = 8,
 }) => {
   const [urlInput, setUrlInput] = useState('');
   const [isCompressing, setIsCompressing] = useState(false);
@@ -25,35 +27,27 @@ export const MultiImageUploader: React.FC<MultiImageUploaderProps> = ({
     if (!files || files.length === 0) return;
 
     setIsCompressing(true);
-    const newImagePromises: Promise<string>[] = [];
+    const room = Math.max(0, maxImages - images.length);
+    const selected = Array.from(files).slice(0, room);
+    const added: string[] = [];
+    const problems: string[] = [];
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      newImagePromises.push(
-        (async () => {
-          try {
-            return await compressImageFile(file, 900, 900, 0.75);
-          } catch {
-            return new Promise<string>((resolve) => {
-              const reader = new FileReader();
-              reader.onloadend = () => resolve(reader.result as string);
-              reader.readAsDataURL(file);
-            });
-          }
-        })()
-      );
+    // Each photo is compressed to a small JPEG so the whole record stays under Firestore's 1 MiB limit.
+    for (const file of selected) {
+      try {
+        added.push(await compressImageFile(file, 1000, 1000, 0.8, IMAGE_LIMITS.gallery));
+      } catch (err) {
+        problems.push(err instanceof Error ? err.message : String(err));
+      }
+    }
+    if (files.length > room) {
+      problems.push(`Only ${maxImages} photos are allowed here; ${files.length - room} were not added.`);
     }
 
-    try {
-      const processedImages = await Promise.all(newImagePromises);
-      const updated = [...images, ...processedImages].slice(0, maxImages);
-      onChange(updated);
-    } catch (err) {
-      console.warn('Image processing note:', err);
-    } finally {
-      setIsCompressing(false);
-      e.target.value = '';
-    }
+    if (added.length) onChange([...images, ...added].slice(0, maxImages));
+    if (problems.length) onError?.(problems.join(' '));
+    setIsCompressing(false);
+    e.target.value = '';
   };
 
   const handleAddUrl = () => {

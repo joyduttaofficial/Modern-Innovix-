@@ -15,6 +15,7 @@ export interface Project {
   mockupUrl: string;
   galleryUrls?: string[];
   awardText?: string;
+  createdAt?: string;
 }
 
 export interface ServiceProcessStep {
@@ -51,6 +52,7 @@ export interface BlogPost {
   galleryUrls?: string[];
   published: boolean;
   isoDate?: string;
+  createdAt?: string;
 }
 
 export interface FaqItem {

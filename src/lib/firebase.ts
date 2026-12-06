@@ -1,18 +1,65 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { 
-  getFirestore, 
-  doc, 
-  getDocFromServer 
+import {
+  getFirestore,
+  initializeFirestore,
+  Firestore,
+  doc,
+  getDocFromServer
 } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-export const db = firebaseConfig.firestoreDatabaseId 
-  ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
-  : getFirestore(app);
+const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
+
+// ignoreUndefinedProperties: optional form fields left undefined (e.g. appStoreUrl)
+// would otherwise make Firestore reject the whole write.
+function createDb(): Firestore {
+  try {
+    return initializeFirestore(app, { ignoreUndefinedProperties: true }, databaseId);
+  } catch {
+    // Already initialised (e.g. Vite hot reload).
+    return getFirestore(app, databaseId);
+  }
+}
+export const db = createDb();
 export const auth = getAuth(app);
+
+/** Firestore's hard limit for one document is 1 MiB; keep a safety margin. */
+export const MAX_DOC_BYTES = 950_000;
+
+/** Rough size of a document in bytes (strings count as UTF-8). */
+export function estimateDocBytes(data: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(data ?? {})).length;
+}
+
+/** Turns a Firestore/JS error into a message an admin can act on. */
+export function describeSaveError(err: unknown): string {
+  const code = (err as { code?: string })?.code || '';
+  const message = err instanceof Error ? err.message : String(err);
+  if (code === 'permission-denied') {
+    return 'Firebase rejected the save (permission denied). Usually an image is too large or a field is too long. Remove or replace large photos and try again.';
+  }
+  if (code === 'invalid-argument' || /exceeds the maximum|too large|longer than/i.test(message)) {
+    return 'The data is too large for one record. Use fewer or smaller photos and try again.';
+  }
+  if (code === 'unavailable' || code === 'deadline-exceeded' || /timed out/i.test(message)) {
+    return 'Could not reach the database. Check your internet connection and try again.';
+  }
+  return message || 'Save failed for an unknown reason.';
+}
+
+/** Rejects if the server hasn't confirmed the write within `ms`. */
+export function withTimeout<T>(promise: Promise<T>, ms = 25_000): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('Save timed out')), ms);
+    promise.then(
+      (v) => { clearTimeout(t); resolve(v); },
+      (e) => { clearTimeout(t); reject(e); }
+    );
+  });
+}
 
 export enum OperationType {
   CREATE = 'create',

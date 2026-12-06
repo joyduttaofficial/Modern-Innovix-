@@ -83,7 +83,8 @@ service cloud.firestore {
                'facebook', 'linkedin', 'instagram', 'youtube',
                'heroHeadline', 'heroHighlightWord', 'heroSubheadline',
                'founderName', 'founderTitle', 'founderBio',
-               'founderImageUrl', 'aboutImageUrl', 'heroGalleryUrls', 'aboutGalleryUrls'
+               'founderImageUrl', 'aboutImageUrl', 'heroGalleryUrls', 'aboutGalleryUrls',
+               'statistics'
              ]) &&
              (!('name' in data) || isShortString(data.name, 120)) &&
              (!('logoUrl' in data) || isShortString(data.logoUrl, 900000)) &&
@@ -108,7 +109,8 @@ service cloud.firestore {
              (!('founderImageUrl' in data) || isShortString(data.founderImageUrl, 900000)) &&
              (!('aboutImageUrl' in data) || isShortString(data.aboutImageUrl, 900000)) &&
              (!('heroGalleryUrls' in data) || isBoundedList(data.heroGalleryUrls, 12)) &&
-             (!('aboutGalleryUrls' in data) || isBoundedList(data.aboutGalleryUrls, 12));
+             (!('aboutGalleryUrls' in data) || isBoundedList(data.aboutGalleryUrls, 12)) &&
+             (!('statistics' in data) || isBoundedList(data.statistics, 12));
     }
 
     function isValidService(data) {

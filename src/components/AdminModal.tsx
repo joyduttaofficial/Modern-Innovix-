@@ -25,7 +25,8 @@ import {
   Layers
 } from 'lucide-react';
 import { Project, BlogPost, Service, ProjectStatus } from '../types';
-import { compressImageFile } from '../utils/imageCompressor';
+import { compressImageFile, IMAGE_LIMITS } from '../utils/imageCompressor';
+import { estimateDocBytes, MAX_DOC_BYTES } from '../lib/firebase';
 import { MultiImageUploader } from './MultiImageUploader';
 import {
   generateSitemapEntries,
@@ -58,8 +59,59 @@ export const AdminModal: React.FC = () => {
     deleteBlog,
     statistics,
     updateStatistic,
+    saveStatistics,
     resetToDefaults
   } = useData();
+
+  // Save feedback shown at the top of the CMS panel.
+  const [isSaving, setIsSaving] = useState(false);
+  const [status, setStatus] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+
+  /** Runs a save, shows the result, and returns true only if it succeeded. */
+  const runSave = async (action: () => Promise<void>, successText: string): Promise<boolean> => {
+    setIsSaving(true);
+    setStatus(null);
+    try {
+      await action();
+      setStatus({ kind: 'success', text: successText });
+      return true;
+    } catch (err) {
+      setStatus({ kind: 'error', text: err instanceof Error ? err.message : String(err) });
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Company profile fields save as you type; show a quiet status line instead of a banner per keystroke.
+  const [companySave, setCompanySave] = useState<{ state: 'idle' | 'saving' | 'saved' | 'error'; text?: string }>({ state: 'idle' });
+  const saveCompany = async (info: Parameters<typeof updateCompanyInfo>[0]) => {
+    setCompanySave({ state: 'saving' });
+    try {
+      await updateCompanyInfo(info);
+      setCompanySave({ state: 'saved' });
+    } catch (err) {
+      setCompanySave({ state: 'error', text: err instanceof Error ? err.message : String(err) });
+    }
+  };
+
+  /** Compresses an uploaded image; reports a problem instead of storing a huge file. */
+  const uploadImage = async (
+    file: File | undefined,
+    maxW: number,
+    maxH: number,
+    limit: number,
+    apply: (dataUrl: string) => void
+  ) => {
+    if (!file) return;
+    try {
+      apply(await compressImageFile(file, maxW, maxH, 0.82, limit));
+    } catch (err) {
+      setStatus({ kind: 'error', text: err instanceof Error ? err.message : String(err) });
+    }
+  };
+
+  const formatKb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -116,15 +168,15 @@ export const AdminModal: React.FC = () => {
     }
   };
 
-  const handleSaveProject = (e: React.FormEvent) => {
+  const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingProjectId) {
-      updateProject(editingProjectId, projectForm);
-      setEditingProjectId(null);
-    } else {
-      addProject(projectForm);
-      setIsAddingProject(false);
-    }
+    if (isSaving) return;
+    const ok = editingProjectId
+      ? await runSave(() => updateProject(editingProjectId, projectForm), `"${projectForm.title.trim()}" updated. It is now live on the website.`)
+      : await runSave(() => addProject(projectForm), `"${projectForm.title.trim()}" added. It is now live on the Portfolio page.`);
+    if (!ok) return; // keep the form open so nothing typed is lost
+    setEditingProjectId(null);
+    setIsAddingProject(false);
     setProjectForm({
       title: '',
       category: 'Custom Software',
@@ -139,24 +191,24 @@ export const AdminModal: React.FC = () => {
     });
   };
 
-  const handleSaveService = (e: React.FormEvent) => {
+  const handleSaveService = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingServiceId) {
-      updateService(editingServiceId, serviceForm);
-      setEditingServiceId(null);
-      setServiceForm({});
-    }
+    if (!editingServiceId || isSaving) return;
+    const ok = await runSave(() => updateService(editingServiceId, serviceForm), `Service "${serviceForm.title || ''}" saved.`);
+    if (!ok) return;
+    setEditingServiceId(null);
+    setServiceForm({});
   };
 
-  const handleSaveBlog = (e: React.FormEvent) => {
+  const handleSaveBlog = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingBlogId) {
-      updateBlog(editingBlogId, blogForm);
-      setEditingBlogId(null);
-    } else {
-      addBlog(blogForm);
-      setIsAddingBlog(false);
-    }
+    if (isSaving) return;
+    const ok = editingBlogId
+      ? await runSave(() => updateBlog(editingBlogId, blogForm), `Article "${blogForm.title.trim()}" updated.`)
+      : await runSave(() => addBlog(blogForm), `Article "${blogForm.title.trim()}" published.`);
+    if (!ok) return;
+    setEditingBlogId(null);
+    setIsAddingBlog(false);
     setBlogForm({
       title: '',
       category: 'Technology',
@@ -370,6 +422,19 @@ export const AdminModal: React.FC = () => {
 
             {/* Main Tab Panel */}
             <div className="flex-1 p-6 overflow-y-auto">
+              {status && (
+                <div
+                  role={status.kind === 'error' ? 'alert' : 'status'}
+                  className={`mb-4 p-3 rounded-xl text-xs font-medium flex items-start justify-between gap-3 ${
+                    status.kind === 'error' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'
+                  }`}
+                >
+                  <span>{status.kind === 'error' ? 'Not saved: ' : ''}{status.text}</span>
+                  <button onClick={() => setStatus(null)} className="shrink-0 cursor-pointer" aria-label="Dismiss message">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
               
               {/* TAB 1: COMPANY PROFILE */}
               {activeTab === 'info' && (
@@ -377,6 +442,12 @@ export const AdminModal: React.FC = () => {
                   <h4 className="font-serif-display text-xl font-bold text-[#201F1B] pb-2 border-b border-[#E3DED6]">
                     Company Profile & Multiple Picture Uploads
                   </h4>
+                  <p className={`text-[11px] -mt-3 ${companySave.state === 'error' ? 'text-red-700 font-medium' : 'text-[#77736B]'}`} role={companySave.state === 'error' ? 'alert' : 'status'}>
+                    {companySave.state === 'saving' && 'Saving…'}
+                    {companySave.state === 'saved' && 'All changes saved to the live website.'}
+                    {companySave.state === 'error' && `Not saved: ${companySave.text}`}
+                    {companySave.state === 'idle' && 'Changes save automatically as you type.'}
+                  </p>
 
                   {/* Logo Upload Section */}
                   <div className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-4">
@@ -417,21 +488,7 @@ export const AdminModal: React.FC = () => {
                               type="file"
                               accept="image/*"
                               className="hidden"
-                              onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  try {
-                                    const compressed = await compressImageFile(file, 400, 400, 0.85);
-                                    updateCompanyInfo({ logoUrl: compressed });
-                                  } catch {
-                                    const reader = new FileReader();
-                                    reader.onloadend = () => {
-                                      updateCompanyInfo({ logoUrl: reader.result as string });
-                                    };
-                                    reader.readAsDataURL(file);
-                                  }
-                                }
-                              }}
+                              onChange={(e) => uploadImage(e.target.files?.[0], 400, 400, IMAGE_LIMITS.logo, (url) => saveCompany({ logoUrl: url }))}
                             />
                           </label>
                         </div>
@@ -439,7 +496,7 @@ export const AdminModal: React.FC = () => {
                         <input
                           type="text"
                           value={companyInfo.logoUrl || ''}
-                          onChange={(e) => updateCompanyInfo({ logoUrl: e.target.value })}
+                          onChange={(e) => saveCompany({ logoUrl: e.target.value })}
                           placeholder="Or paste image URL (e.g. https://...)"
                           className="w-full px-3 py-1.5 rounded-xl bg-[#FDFDFB] border border-[#E3DED6] text-xs font-mono text-[#201F1B]"
                         />
@@ -453,14 +510,18 @@ export const AdminModal: React.FC = () => {
                       label="About Section Studio Photo Gallery (Multiple Photos)"
                       description="Upload multiple pictures of your studio, office, and team for the About page showcase gallery."
                       images={companyInfo.aboutGalleryUrls || []}
-                      onChange={(updatedImages) => updateCompanyInfo({ aboutGalleryUrls: updatedImages })}
+                      onChange={(updatedImages) => saveCompany({ aboutGalleryUrls: updatedImages })}
+                      onError={(msg) => setStatus({ kind: 'error', text: msg })}
+                      maxImages={4}
                     />
 
                     <MultiImageUploader
                       label="Hero Section Showcase Photos (Multiple Photos)"
                       description="Upload multiple hero showcase photos to feature in the main hero visual cards."
                       images={companyInfo.heroGalleryUrls || []}
-                      onChange={(updatedImages) => updateCompanyInfo({ heroGalleryUrls: updatedImages })}
+                      onChange={(updatedImages) => saveCompany({ heroGalleryUrls: updatedImages })}
+                      onError={(msg) => setStatus({ kind: 'error', text: msg })}
+                      maxImages={4}
                     />
                   </div>
 
@@ -487,27 +548,13 @@ export const AdminModal: React.FC = () => {
                                 type="file"
                                 accept="image/*"
                                 className="hidden"
-                                onChange={async (e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) {
-                                    try {
-                                      const compressed = await compressImageFile(file, 600, 800, 0.8);
-                                      updateCompanyInfo({ founderImageUrl: compressed });
-                                    } catch {
-                                      const reader = new FileReader();
-                                      reader.onloadend = () => {
-                                        updateCompanyInfo({ founderImageUrl: reader.result as string });
-                                      };
-                                      reader.readAsDataURL(file);
-                                    }
-                                  }
-                                }}
+                                onChange={(e) => uploadImage(e.target.files?.[0], 600, 800, IMAGE_LIMITS.portrait, (url) => saveCompany({ founderImageUrl: url }))}
                               />
                             </label>
                             <input
                               type="text"
                               value={companyInfo.founderImageUrl || ''}
-                              onChange={(e) => updateCompanyInfo({ founderImageUrl: e.target.value })}
+                              onChange={(e) => saveCompany({ founderImageUrl: e.target.value })}
                               placeholder="Or paste founder image URL"
                               className="w-full px-2.5 py-1 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-[11px] font-mono"
                             />
@@ -533,27 +580,13 @@ export const AdminModal: React.FC = () => {
                                 type="file"
                                 accept="image/*"
                                 className="hidden"
-                                onChange={async (e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) {
-                                    try {
-                                      const compressed = await compressImageFile(file, 1000, 600, 0.75);
-                                      updateCompanyInfo({ aboutImageUrl: compressed });
-                                    } catch {
-                                      const reader = new FileReader();
-                                      reader.onloadend = () => {
-                                        updateCompanyInfo({ aboutImageUrl: reader.result as string });
-                                      };
-                                      reader.readAsDataURL(file);
-                                    }
-                                  }
-                                }}
+                                onChange={(e) => uploadImage(e.target.files?.[0], 1000, 700, IMAGE_LIMITS.portrait, (url) => saveCompany({ aboutImageUrl: url }))}
                               />
                             </label>
                             <input
                               type="text"
                               value={companyInfo.aboutImageUrl || ''}
-                              onChange={(e) => updateCompanyInfo({ aboutImageUrl: e.target.value })}
+                              onChange={(e) => saveCompany({ aboutImageUrl: e.target.value })}
                               placeholder="Or paste studio image URL"
                               className="w-full px-2.5 py-1 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-[11px] font-mono"
                             />
@@ -571,7 +604,7 @@ export const AdminModal: React.FC = () => {
                       <input
                         type="text"
                         value={companyInfo.name}
-                        onChange={(e) => updateCompanyInfo({ name: e.target.value })}
+                        onChange={(e) => saveCompany({ name: e.target.value })}
                         className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
                       />
                     </div>
@@ -581,7 +614,7 @@ export const AdminModal: React.FC = () => {
                       <input
                         type="text"
                         value={companyInfo.tagline}
-                        onChange={(e) => updateCompanyInfo({ tagline: e.target.value })}
+                        onChange={(e) => saveCompany({ tagline: e.target.value })}
                         className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
                       />
                     </div>
@@ -591,7 +624,7 @@ export const AdminModal: React.FC = () => {
                       <input
                         type="email"
                         value={companyInfo.email}
-                        onChange={(e) => updateCompanyInfo({ email: e.target.value })}
+                        onChange={(e) => saveCompany({ email: e.target.value })}
                         className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
                       />
                     </div>
@@ -601,7 +634,7 @@ export const AdminModal: React.FC = () => {
                       <input
                         type="text"
                         value={companyInfo.phone}
-                        onChange={(e) => updateCompanyInfo({ phone: e.target.value, whatsapp: e.target.value })}
+                        onChange={(e) => saveCompany({ phone: e.target.value, whatsapp: e.target.value })}
                         className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
                       />
                     </div>
@@ -611,7 +644,7 @@ export const AdminModal: React.FC = () => {
                       <input
                         type="text"
                         value={companyInfo.location}
-                        onChange={(e) => updateCompanyInfo({ location: e.target.value })}
+                        onChange={(e) => saveCompany({ location: e.target.value })}
                         className="w-full px-3.5 py-2 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
                       />
                     </div>
@@ -645,7 +678,7 @@ export const AdminModal: React.FC = () => {
                               <span className="text-[11px] text-[#77736B] font-mono">{inq.createdAt}</span>
                               <select
                                 value={inq.status}
-                                onChange={(e) => updateInquiryStatus(inq.id, e.target.value as any)}
+                                onChange={(e) => runSave(() => updateInquiryStatus(inq.id, e.target.value as 'New' | 'Contacted' | 'Closed'), `Inquiry from ${inq.fullName} marked ${e.target.value}.`)}
                                 className="px-2 py-0.5 rounded text-xs font-semibold bg-[#FDFDFB] border border-[#E3DED6]"
                               >
                                 <option value="New">New</option>
@@ -653,7 +686,11 @@ export const AdminModal: React.FC = () => {
                                 <option value="Closed">Closed</option>
                               </select>
                               <button
-                                onClick={() => deleteInquiry(inq.id)}
+                                onClick={() => {
+                                  if (window.confirm(`Delete the inquiry from ${inq.fullName}? This cannot be undone.`)) {
+                                    runSave(() => deleteInquiry(inq.id), 'Inquiry deleted.');
+                                  }
+                                }}
                                 className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
                                 title="Delete inquiry"
                               >
@@ -732,7 +769,9 @@ export const AdminModal: React.FC = () => {
                           label="Service Portfolio & Screenshot Gallery (Multiple Photos)"
                           description="Upload multiple pictures demonstrating work, UI mockups or deliverables for this service."
                           images={serviceForm.galleryUrls || []}
-                          onChange={(updatedImgs) => setServiceForm({ ...serviceForm, galleryUrls: updatedImgs })}
+                          onChange={(updatedImgs) => setServiceForm((f) => ({ ...f, galleryUrls: updatedImgs }))}
+                          onError={(msg) => setStatus({ kind: 'error', text: msg })}
+                          maxImages={8}
                         />
                       </div>
 
@@ -801,6 +840,16 @@ export const AdminModal: React.FC = () => {
 
                   {(isAddingProject || editingProjectId) ? (
                     <form onSubmit={handleSaveProject} className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-4">
+                      {(() => {
+                        const bytes = estimateDocBytes(projectForm);
+                        const over = bytes > MAX_DOC_BYTES;
+                        return (
+                          <p className={`text-[11px] ${over ? 'text-red-700 font-semibold' : 'text-[#77736B]'}`}>
+                            Record size: {formatKb(bytes)} of {formatKb(MAX_DOC_BYTES)} allowed (photos included).
+                            {over && ' Too large to save: remove some gallery photos or use a smaller cover.'}
+                          </p>
+                        );
+                      })()}
                       <h5 className="font-bold text-sm text-[#201F1B]">
                         {editingProjectId ? 'Edit Project Details' : 'Add New Portfolio Project'}
                       </h5>
@@ -869,21 +918,7 @@ export const AdminModal: React.FC = () => {
                                   type="file"
                                   accept="image/*"
                                   className="hidden"
-                                  onChange={async (e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                      try {
-                                        const compressed = await compressImageFile(file, 900, 900, 0.75);
-                                        setProjectForm({ ...projectForm, mockupUrl: compressed });
-                                      } catch {
-                                        const reader = new FileReader();
-                                        reader.onloadend = () => {
-                                          setProjectForm({ ...projectForm, mockupUrl: reader.result as string });
-                                        };
-                                        reader.readAsDataURL(file);
-                                      }
-                                    }
-                                  }}
+                                  onChange={(e) => uploadImage(e.target.files?.[0], 1200, 1200, IMAGE_LIMITS.cover, (url) => setProjectForm((f) => ({ ...f, mockupUrl: url })))}
                                 />
                               </label>
                               <input
@@ -904,7 +939,9 @@ export const AdminModal: React.FC = () => {
                             label="Project Multiple Screenshots Gallery"
                             description="Upload multiple screenshots of mobile views, dashboard screens, and UI features for this project."
                             images={projectForm.galleryUrls || []}
-                            onChange={(updatedImgs) => setProjectForm({ ...projectForm, galleryUrls: updatedImgs })}
+                            onChange={(updatedImgs) => setProjectForm((f) => ({ ...f, galleryUrls: updatedImgs }))}
+                            onError={(msg) => setStatus({ kind: 'error', text: msg })}
+                            maxImages={8}
                           />
                         </div>
 
@@ -930,9 +967,10 @@ export const AdminModal: React.FC = () => {
                         </button>
                         <button
                           type="submit"
-                          className="px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-medium cursor-pointer"
+                          disabled={isSaving || estimateDocBytes(projectForm) > MAX_DOC_BYTES}
+                          className="px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          Save Project
+                          {isSaving ? 'Saving…' : 'Save Project'}
                         </button>
                       </div>
                     </form>
@@ -969,7 +1007,11 @@ export const AdminModal: React.FC = () => {
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
-                              onClick={() => deleteProject(p.id)}
+                              onClick={() => {
+                                if (window.confirm(`Delete "${p.title}" from the website? This cannot be undone.`)) {
+                                  runSave(() => deleteProject(p.id), `"${p.title}" deleted.`);
+                                }
+                              }}
                               className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
                               title="Delete"
                             >
@@ -1003,6 +1045,16 @@ export const AdminModal: React.FC = () => {
 
                   {(isAddingBlog || editingBlogId) ? (
                     <form onSubmit={handleSaveBlog} className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] space-y-4">
+                      {(() => {
+                        const bytes = estimateDocBytes(blogForm);
+                        const over = bytes > MAX_DOC_BYTES;
+                        return (
+                          <p className={`text-[11px] ${over ? 'text-red-700 font-semibold' : 'text-[#77736B]'}`}>
+                            Record size: {formatKb(bytes)} of {formatKb(MAX_DOC_BYTES)} allowed (photos included).
+                            {over && ' Too large to save: remove some gallery photos or use a smaller cover.'}
+                          </p>
+                        );
+                      })()}
                       <h5 className="font-bold text-sm text-[#201F1B]">
                         {editingBlogId ? 'Edit Blog Article' : 'Create New Article'}
                       </h5>
@@ -1058,21 +1110,7 @@ export const AdminModal: React.FC = () => {
                                   type="file"
                                   accept="image/*"
                                   className="hidden"
-                                  onChange={async (e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                      try {
-                                        const compressed = await compressImageFile(file, 900, 900, 0.75);
-                                        setBlogForm({ ...blogForm, imageUrl: compressed });
-                                      } catch {
-                                        const reader = new FileReader();
-                                        reader.onloadend = () => {
-                                          setBlogForm({ ...blogForm, imageUrl: reader.result as string });
-                                        };
-                                        reader.readAsDataURL(file);
-                                      }
-                                    }
-                                  }}
+                                  onChange={(e) => uploadImage(e.target.files?.[0], 1200, 1200, IMAGE_LIMITS.cover, (url) => setBlogForm((f) => ({ ...f, imageUrl: url })))}
                                 />
                               </label>
                               <input
@@ -1093,7 +1131,9 @@ export const AdminModal: React.FC = () => {
                             label="Article Additional Photos Gallery"
                             description="Upload multiple photos to display as an inline gallery inside this blog article."
                             images={blogForm.galleryUrls || []}
-                            onChange={(updatedImgs) => setBlogForm({ ...blogForm, galleryUrls: updatedImgs })}
+                            onChange={(updatedImgs) => setBlogForm((f) => ({ ...f, galleryUrls: updatedImgs }))}
+                            onError={(msg) => setStatus({ kind: 'error', text: msg })}
+                            maxImages={8}
                           />
                         </div>
 
@@ -1130,9 +1170,10 @@ export const AdminModal: React.FC = () => {
                         </button>
                         <button
                           type="submit"
-                          className="px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-medium cursor-pointer"
+                          disabled={isSaving || estimateDocBytes(blogForm) > MAX_DOC_BYTES}
+                          className="px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          Save Article
+                          {isSaving ? 'Saving…' : 'Save Article'}
                         </button>
                       </div>
                     </form>
@@ -1146,7 +1187,7 @@ export const AdminModal: React.FC = () => {
                           </div>
                           <div className="flex items-center gap-2">
                             <button
-                              onClick={() => updateBlog(b.id, { published: !b.published })}
+                              onClick={() => runSave(() => updateBlog(b.id, { published: !b.published }), b.published ? `"${b.title}" hidden from the website.` : `"${b.title}" published.`)}
                               className={`p-1.5 rounded text-xs cursor-pointer ${b.published ? 'text-[#273C8B]' : 'text-[#77736B]'}`}
                               title={b.published ? 'Published' : 'Hidden'}
                             >
@@ -1172,7 +1213,11 @@ export const AdminModal: React.FC = () => {
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
-                              onClick={() => deleteBlog(b.id)}
+                              onClick={() => {
+                                if (window.confirm(`Delete the article "${b.title}"? This cannot be undone.`)) {
+                                  runSave(() => deleteBlog(b.id), `Article "${b.title}" deleted.`);
+                                }
+                              }}
                               className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1191,6 +1236,16 @@ export const AdminModal: React.FC = () => {
                   <h4 className="font-serif-display text-xl font-bold text-[#201F1B] pb-2 border-b border-[#E3DED6]">
                     Statistics & Metrics Settings
                   </h4>
+                  <div className="flex items-center justify-between gap-3 -mt-3">
+                    <p className="text-[11px] text-[#77736B]">Edit the numbers below, then press Save to publish them on the website.</p>
+                    <button
+                      onClick={() => runSave(saveStatistics, 'Statistics saved to the live website.')}
+                      disabled={isSaving}
+                      className="shrink-0 px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      {isSaving ? 'Saving…' : 'Save Statistics'}
+                    </button>
+                  </div>
 
                   <div className="space-y-4">
                     {statistics.map((stat) => (
@@ -1402,20 +1457,21 @@ export const AdminModal: React.FC = () => {
                   </div>
 
                   <div className="p-4 rounded-2xl bg-red-50 border border-red-200 space-y-3">
-                    <h5 className="font-bold text-xs text-red-800">Reset Website Content to Factory Initial Dataset</h5>
+                    <h5 className="font-bold text-xs text-red-800">Clear This Browser's Cached Copy</h5>
                     <p className="text-xs text-red-700">
-                      If you ever need to restore the original Modern Innovix dataset (projects, blogs, and stats), click below.
+                      Clears the copy of the website content saved in this browser and reloads from the live database. It does not delete anything from the website or the database.
                     </p>
                     <button
                       onClick={() => {
-                        if (window.confirm('Are you sure you want to reset all data back to original defaults?')) {
+                        if (window.confirm("Clear this browser's cached copy and reload the live content?")) {
                           resetToDefaults();
+                          window.location.reload();
                         }
                       }}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-700 text-white text-xs font-semibold hover:bg-red-800 transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Reset All State to Initial Defaults</span>
+                      <span>Clear Cache & Reload</span>
                     </button>
                   </div>
                 </div>

@@ -8,7 +8,7 @@ import {
   initialFaqs,
   initialBlogs
 } from '../data/initialData';
-import { db, testFirestoreConnection } from '../lib/firebase';
+import { db, testFirestoreConnection, estimateDocBytes, MAX_DOC_BYTES, describeSaveError, withTimeout } from '../lib/firebase';
 import { resolveRoute, getRedirect, PAGE_PATHS, LEGACY_HASHES } from '../seo/meta.js';
 import {
   collection,
@@ -44,7 +44,7 @@ interface DataContextType {
   setActiveBlogModal: (blog: BlogPost | null) => void;
   loginAdmin: (password: string) => boolean;
   logoutAdmin: () => void;
-  updateCompanyInfo: (info: Partial<CompanyInfo>) => void;
+  updateCompanyInfo: (info: Partial<CompanyInfo>) => Promise<void>;
   addProject: (project: Omit<Project, 'id'>) => Promise<void>;
   updateProject: (id: string, project: Partial<Project>) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
@@ -53,6 +53,7 @@ interface DataContextType {
   updateBlog: (id: string, blog: Partial<BlogPost>) => Promise<void>;
   deleteBlog: (id: string) => Promise<void>;
   updateStatistic: (id: string, stat: Partial<Statistic>) => void;
+  saveStatistics: () => Promise<void>;
   addInquiry: (inquiry: Omit<ProjectInquiry, 'id' | 'createdAt' | 'status'>) => Promise<void>;
   updateInquiryStatus: (id: string, status: 'New' | 'Contacted' | 'Closed') => Promise<void>;
   deleteInquiry: (id: string) => Promise<void>;
@@ -129,6 +130,40 @@ function sha256Hex(input: string): string {
   return result;
 }
 
+/** Throws a readable error if a record would exceed Firestore's 1 MiB document limit. */
+function assertFitsInOneDoc(data: unknown, what: string) {
+  const bytes = estimateDocBytes(data);
+  if (bytes > MAX_DOC_BYTES) {
+    const kb = Math.round(bytes / 1024);
+    throw new Error(
+      `This ${what} is ${kb} KB, but one record can hold at most ${Math.round(MAX_DOC_BYTES / 1024)} KB. ` +
+      'Remove some photos or use smaller images, then save again.'
+    );
+  }
+}
+
+/** Runs a Firestore write and rethrows any failure as a readable Error. */
+async function persist<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await withTimeout(write());
+  } catch (err) {
+    console.error('Firestore save failed:', err);
+    throw new Error(describeSaveError(err));
+  }
+}
+
+const trimStr = (v: unknown) => (typeof v === 'string' ? v.trim() : v);
+
+function cleanProject(p: Partial<Project>): Partial<Project> {
+  const out: Partial<Project> = { ...p };
+  delete (out as { id?: string }).id;
+  (['title', 'category', 'websiteUrl', 'appStoreUrl', 'playStoreUrl', 'description', 'fullDescription', 'mockupUrl', 'awardText'] as const)
+    .forEach((k) => { if (out[k] !== undefined) (out as Record<string, unknown>)[k] = trimStr(out[k]); });
+  if (out.featureTags) out.featureTags = out.featureTags.map((t) => t.trim()).filter(Boolean);
+  if (out.galleryUrls) out.galleryUrls = out.galleryUrls.filter(Boolean);
+  return out;
+}
+
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [companyInfo, setCompanyInfo] = useState<CompanyInfo>(initialCompanyInfo);
   const [projects, setProjects] = useState<Project[]>(initialProjects);
@@ -172,11 +207,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         doc(db, 'site_settings', 'general'),
         (docSnap) => {
           if (docSnap.exists()) {
-            const remoteInfo = docSnap.data() as Partial<CompanyInfo>;
+            const { statistics: remoteStats, ...remoteInfo } = docSnap.data() as Partial<CompanyInfo> & { statistics?: Statistic[] };
             setCompanyInfo((prev) => ({
               ...prev,
               ...remoteInfo
             }));
+            if (Array.isArray(remoteStats) && remoteStats.length > 0) {
+              setStatistics(remoteStats);
+            }
           }
         },
         (error) => {
@@ -245,9 +283,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 status: (data.status as ProjectStatus) || 'Live',
                 mockupUrl: data.mockupUrl || '',
                 galleryUrls: Array.isArray(data.galleryUrls) ? data.galleryUrls : [],
-                awardText: data.awardText || ''
+                awardText: data.awardText || '',
+                createdAt: typeof data.createdAt === 'string' ? data.createdAt : ''
               };
             });
+            // Newest first; older records without a date go last.
+            remoteProjects.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
             setProjects(remoteProjects);
           }
         },
@@ -278,9 +319,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 content: data.content || '',
                 imageUrl: data.imageUrl || '',
                 galleryUrls: Array.isArray(data.galleryUrls) ? data.galleryUrls : [],
-                published: data.published !== undefined ? Boolean(data.published) : true
+                published: data.published !== undefined ? Boolean(data.published) : true,
+                createdAt: typeof data.createdAt === 'string' ? data.createdAt : ''
               };
             });
+            remoteBlogs.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
             setBlogs(remoteBlogs);
           }
         },
@@ -468,174 +511,117 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setInquiries([]);
   };
 
-  // Company Info Update (Live Firestore Sync)
+  // Company Info Update (Live Firestore Sync). Throws if the save fails.
   const updateCompanyInfo = async (info: Partial<CompanyInfo>) => {
-    setCompanyInfo((prev) => ({ ...prev, ...info }));
+    const previous = companyInfo;
+    const next = { ...companyInfo, ...info };
+    assertFitsInOneDoc(next, 'company profile (logo, photos and galleries together)');
+    setCompanyInfo(next);
     try {
-      await setDoc(doc(db, 'site_settings', 'general'), info, { merge: true });
+      await persist(() => setDoc(doc(db, 'site_settings', 'general'), info, { merge: true }));
     } catch (err) {
-      console.warn('Firestore updateCompanyInfo note:', err);
+      // Roll back only the fields this call changed.
+      setCompanyInfo((cur) => {
+        const restored = { ...cur };
+        (Object.keys(info) as (keyof CompanyInfo)[]).forEach((k) => {
+          (restored as Record<string, unknown>)[k] = previous[k];
+        });
+        return restored;
+      });
+      throw err;
     }
   };
 
   // Services CRUD
   const updateService = async (id: string, serviceData: Partial<Service>) => {
-    setServices((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, ...serviceData } : s))
-    );
-    try {
-      await setDoc(doc(db, 'services', id), serviceData, { merge: true });
-    } catch (err) {
-      console.warn('Firestore service update note:', err);
-    }
+    const { id: _ignored, ...data } = serviceData;
+    const existing = services.find((s) => s.id === id);
+    assertFitsInOneDoc({ ...existing, ...data }, 'service');
+    await persist(() => setDoc(doc(db, 'services', id), data, { merge: true }));
+    setServices((prev) => prev.map((s) => (s.id === id ? { ...s, ...data } : s)));
   };
 
-  // Projects CRUD
+  // Projects CRUD. The Firestore listener updates the list on screen;
+  // these functions wait for the server and throw a readable error on failure.
   const addProject = async (project: Omit<Project, 'id'>) => {
-    const tempId = `project-${Date.now()}`;
-    const newProj: Project = {
-      ...project,
-      id: tempId
-    };
-    setProjects((prev) => [newProj, ...prev]);
-
-    try {
-      const docRef = await addDoc(collection(db, 'projects'), {
-        ...project,
-        createdAt: new Date().toISOString()
-      });
-      setProjects((prev) =>
-        prev.map((p) => (p.id === tempId ? { ...p, id: docRef.id } : p))
-      );
-    } catch (err) {
-      console.warn('Firestore project save note:', err);
-    }
+    const data = { ...cleanProject(project), createdAt: new Date().toISOString() };
+    assertFitsInOneDoc(data, 'project');
+    const ref = doc(collection(db, 'projects'));
+    await persist(() => setDoc(ref, data));
   };
 
   const updateProject = async (id: string, project: Partial<Project>) => {
-    setProjects((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...project } : p))
-    );
-    try {
-      await setDoc(doc(db, 'projects', id), project, { merge: true });
-    } catch (err) {
-      console.warn('Firestore project update note:', err);
-    }
+    const data = cleanProject(project);
+    delete (data as { createdAt?: string }).createdAt;
+    const existing = projects.find((p) => p.id === id);
+    assertFitsInOneDoc({ ...existing, ...data }, 'project');
+    await persist(() => setDoc(doc(db, 'projects', id), data, { merge: true }));
   };
 
   const deleteProject = async (id: string) => {
+    await persist(() => deleteDoc(doc(db, 'projects', id)));
     setProjects((prev) => prev.filter((p) => p.id !== id));
-    try {
-      await deleteDoc(doc(db, 'projects', id));
-    } catch (err) {
-      console.warn('Firestore project delete note:', err);
-    }
   };
 
   // Blogs CRUD
   const addBlog = async (blog: Omit<BlogPost, 'id'>) => {
-    const tempId = `blog-${Date.now()}`;
-    const newBlog: BlogPost = {
-      ...blog,
-      id: tempId
-    };
-    setBlogs((prev) => [newBlog, ...prev]);
-    try {
-      const docRef = await addDoc(collection(db, 'blog_posts'), {
-        ...blog,
-        createdAt: new Date().toISOString()
-      });
-      setBlogs((prev) =>
-        prev.map((b) => (b.id === tempId ? { ...b, id: docRef.id } : b))
-      );
-    } catch (err) {
-      console.warn('Firestore blog save note:', err);
-    }
+    const data = { ...blog, title: blog.title.trim(), createdAt: new Date().toISOString() };
+    assertFitsInOneDoc(data, 'article');
+    const ref = doc(collection(db, 'blog_posts'));
+    await persist(() => setDoc(ref, data));
   };
 
   const updateBlog = async (id: string, blog: Partial<BlogPost>) => {
-    setBlogs((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, ...blog } : b))
-    );
-    try {
-      await setDoc(doc(db, 'blog_posts', id), blog, { merge: true });
-    } catch (err) {
-      console.warn('Firestore blog update note:', err);
-    }
+    const { id: _ignored, createdAt: _created, ...data } = blog;
+    if (typeof data.title === 'string') data.title = data.title.trim();
+    const existing = blogs.find((b) => b.id === id);
+    assertFitsInOneDoc({ ...existing, ...data }, 'article');
+    await persist(() => setDoc(doc(db, 'blog_posts', id), data, { merge: true }));
   };
 
   const deleteBlog = async (id: string) => {
+    await persist(() => deleteDoc(doc(db, 'blog_posts', id)));
     setBlogs((prev) => prev.filter((b) => b.id !== id));
-    try {
-      await deleteDoc(doc(db, 'blog_posts', id));
-    } catch (err) {
-      console.warn('Firestore blog delete note:', err);
-    }
   };
 
-  // Statistics
+  // Statistics: edited locally, saved with saveStatistics().
   const updateStatistic = (id: string, stat: Partial<Statistic>) => {
     setStatistics((prev) =>
       prev.map((s) => (s.id === id ? { ...s, ...stat } : s))
     );
   };
 
+  const saveStatistics = async () => {
+    const clean = statistics.map(({ id, value, label, description, visible }) => ({
+      id, value: value.trim(), label: label.trim(), description: description || '', visible: Boolean(visible)
+    }));
+    await persist(() => setDoc(doc(db, 'site_settings', 'general'), { statistics: clean }, { merge: true }));
+  };
+
   // Inquiries
   const addInquiry = async (inquiryData: Omit<ProjectInquiry, 'id' | 'createdAt' | 'status'>) => {
-    const timestampStr = new Date().toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-
-    const tempId = `inquiry-${Date.now()}`;
-    const newInquiry: ProjectInquiry = {
+    const ref = doc(collection(db, 'inquiries'));
+    await persist(() => setDoc(ref, {
       ...inquiryData,
-      id: tempId,
-      createdAt: timestampStr,
+      createdAt: new Date().toISOString(),
       status: 'New'
-    };
-    
-    setInquiries((prev) => [newInquiry, ...prev]);
-
-    try {
-      const docRef = await addDoc(collection(db, 'inquiries'), {
-        ...inquiryData,
-        createdAt: new Date().toISOString(),
-        status: 'New'
-      });
-      setInquiries((prev) =>
-        prev.map((i) => (i.id === tempId ? { ...i, id: docRef.id } : i))
-      );
-    } catch (err) {
-      console.warn('Firestore inquiry persist note:', err);
-    }
+    }));
   };
 
   const updateInquiryStatus = async (id: string, status: 'New' | 'Contacted' | 'Closed') => {
+    if (!id.startsWith('inquiry-')) {
+      await persist(() => updateDoc(doc(db, 'inquiries', id), { status }));
+    }
     setInquiries((prev) =>
       prev.map((inq) => (inq.id === id ? { ...inq, status } : inq))
     );
-    try {
-      if (!id.startsWith('inquiry-')) {
-        await updateDoc(doc(db, 'inquiries', id), { status });
-      }
-    } catch (err) {
-      console.warn('Firestore inquiry update note:', err);
-    }
   };
 
   const deleteInquiry = async (id: string) => {
-    setInquiries((prev) => prev.filter((i) => i.id !== id));
-    try {
-      if (!id.startsWith('inquiry-')) {
-        await deleteDoc(doc(db, 'inquiries', id));
-      }
-    } catch (err) {
-      console.warn('Firestore inquiry delete note:', err);
+    if (!id.startsWith('inquiry-')) {
+      await persist(() => deleteDoc(doc(db, 'inquiries', id)));
     }
+    setInquiries((prev) => prev.filter((i) => i.id !== id));
   };
 
   const resetToDefaults = () => {
@@ -684,6 +670,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateBlog,
         deleteBlog,
         updateStatistic,
+        saveStatistics,
         addInquiry,
         updateInquiryStatus,
         deleteInquiry,
