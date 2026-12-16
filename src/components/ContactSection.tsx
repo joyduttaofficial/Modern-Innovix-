@@ -317,7 +317,16 @@ export const ContactSection: React.FC = () => {
                   </div>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form
+                  onSubmit={handleSubmit}
+                  className="space-y-5"
+                  // Declarative WebMCP: lets in-browser agents fill this form for the user.
+                  {...({
+                    toolname: 'send_project_inquiry',
+                    tooldescription:
+                      'Send a project enquiry to Modern Innovix with the visitor\'s name, email, phone, company, service of interest, budget range and project details. Only submit with the visitor\'s approval.',
+                  } as Record<string, string>)}
+                >
                   {errorMessage && (
                     <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
@@ -332,7 +341,7 @@ export const ContactSection: React.FC = () => {
                         Full Name <span className="text-[#273C8B]">*</span>
                       </label>
                       <input
-                        id="contact-fullName"
+                        id="contact-fullName" name="fullName"
                         type="text"
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
@@ -348,7 +357,7 @@ export const ContactSection: React.FC = () => {
                         Email Address <span className="text-[#273C8B]">*</span>
                       </label>
                       <input
-                        id="contact-email"
+                        id="contact-email" name="email"
                         type="email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -366,7 +375,7 @@ export const ContactSection: React.FC = () => {
                         WhatsApp / Phone <span className="text-[#273C8B]">*</span>
                       </label>
                       <input
-                        id="contact-phone"
+                        id="contact-phone" name="phone"
                         type="text"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -382,7 +391,7 @@ export const ContactSection: React.FC = () => {
                         Company Name (Optional)
                       </label>
                       <input
-                        id="contact-company"
+                        id="contact-company" name="company"
                         type="text"
                         value={formData.company}
                         onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -399,7 +408,7 @@ export const ContactSection: React.FC = () => {
                         Service Required
                       </label>
                       <select
-                        id="contact-service"
+                        id="contact-service" name="service"
                         value={formData.service}
                         onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
@@ -418,7 +427,7 @@ export const ContactSection: React.FC = () => {
                         Estimated Budget
                       </label>
                       <select
-                        id="contact-budget"
+                        id="contact-budget" name="budget"
                         value={formData.budget}
                         onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
@@ -438,7 +447,7 @@ export const ContactSection: React.FC = () => {
                       Project Details & Requirements <span className="text-[#273C8B]">*</span>
                     </label>
                     <textarea
-                        id="contact-details"
+                        id="contact-details" name="details"
                       rows={4}
                       value={formData.details}
                       onChange={(e) => setFormData({ ...formData, details: e.target.value })}

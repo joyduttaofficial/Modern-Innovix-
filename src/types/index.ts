@@ -1,5 +1,5 @@
 export type ProjectStatus = 'Live' | 'In Development' | 'Concept';
-export type PageType = 'home' | 'services' | 'projects' | 'about' | 'blogs' | 'contact' | 'service' | 'blogPost' | 'privacy' | 'notFound';
+export type PageType = 'home' | 'services' | 'projects' | 'about' | 'blogs' | 'contact' | 'service' | 'blogPost' | 'privacy' | 'terms' | 'notFound';
 
 export interface Project {
   id: string;

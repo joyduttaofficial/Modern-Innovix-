@@ -18,12 +18,13 @@ import { ProjectModal } from './components/ProjectModal';
 import { ServiceModal } from './components/ServiceModal';
 import { BlogModal } from './components/BlogModal';
 import { SeoHead } from './components/SeoHead';
+import { AgentTools } from './components/AgentTools';
 import { PageIntro } from './components/PageIntro';
 import { ServicesDirectory } from './components/ServicesDirectory';
 import { HomeSeoContent } from './components/HomeSeoContent';
 import { ServicePage } from './components/pages/ServicePage';
 import { BlogPostPage } from './components/pages/BlogPostPage';
-import { PrivacyPage } from './components/pages/PrivacyPage';
+import { PrivacyPage, TermsPage } from './components/pages/PrivacyPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 import { getRouteMeta } from './seo/meta.js';
 
@@ -121,6 +122,7 @@ const MainContent: React.FC = () => {
           {currentPage === 'service' && route.serviceSlug && <ServicePage slug={route.serviceSlug} />}
           {currentPage === 'blogPost' && route.post && <BlogPostPage post={route.post} />}
           {currentPage === 'privacy' && <PrivacyPage />}
+          {currentPage === 'terms' && <TermsPage />}
           {currentPage === 'notFound' && <NotFoundPage />}
         </motion.div>
       </AnimatePresence>
@@ -133,6 +135,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <DataProvider>
         <SeoHead />
+        <AgentTools />
         <div className="min-h-screen bg-[#FAF6F1] text-[#201F1B] flex flex-col font-sans selection:bg-[#273C8B] selection:text-white">
           <Header />
           <MainContent />

@@ -14,6 +14,7 @@ export const PAGE_PATHS = {
   blogs: '/blog',
   contact: '/contact',
   privacy: '/privacy-policy',
+  terms: '/terms-of-service',
 };
 
 // Old or alternative paths that should permanently redirect.
@@ -25,6 +26,8 @@ export const REDIRECTS = {
   '/about-us': '/about',
   '/contact-us': '/contact',
   '/privacy': '/privacy-policy',
+  '/terms': '/terms-of-service',
+  '/terms-and-conditions': '/terms-of-service',
 };
 
 // Legacy hash URLs (#services) used before path routing.
@@ -91,6 +94,14 @@ const STATIC_PAGES = {
     title: 'Privacy Policy | Modern Innovix',
     description: 'How Modern Innovix collects, uses and protects information submitted through moderninnovix.com.',
     h1: 'Privacy Policy',
+    keyword: '',
+    webPageType: 'WebPage',
+  },
+  terms: {
+    path: '/terms-of-service',
+    title: 'Terms of Service | Modern Innovix',
+    description: 'Terms for using moderninnovix.com, the website of Modern Innovix, a software and IT services company in Jashore, Bangladesh.',
+    h1: 'Terms of Service',
     keyword: '',
     webPageType: 'WebPage',
   },
@@ -168,7 +179,7 @@ function breadcrumbsFor(route) {
       return [home];
     default: {
       const info = STATIC_PAGES[route.page];
-      const names = { services: 'Services', projects: 'Portfolio', about: 'About', blogs: 'Blog', contact: 'Contact', privacy: 'Privacy Policy' };
+      const names = { services: 'Services', projects: 'Portfolio', about: 'About', blogs: 'Blog', contact: 'Contact', privacy: 'Privacy Policy', terms: 'Terms of Service' };
       return [home, { name: names[route.page] || info.h1, path: info.path }];
     }
   }
@@ -177,7 +188,9 @@ function breadcrumbsFor(route) {
 function organizationNode() {
   const days = BUSINESS.hours.days;
   return {
-    '@type': 'ProfessionalService',
+    // Organization for agents and parsers that only look for the base type;
+    // ProfessionalService (a LocalBusiness subtype) for local search.
+    '@type': ['Organization', 'ProfessionalService'],
     '@id': IDS.organization,
     name: BUSINESS.legalName,
     alternateName: BUSINESS.name,

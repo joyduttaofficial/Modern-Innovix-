@@ -127,6 +127,10 @@ export const Footer: React.FC = () => {
               Privacy Policy
             </AppLink>
             <span>·</span>
+            <AppLink to="/terms-of-service" className="hover:text-[#273C8B] transition-colors">
+              Terms of Service
+            </AppLink>
+            <span>·</span>
             <button
               onClick={() => setIsAdminOpen(true)}
               className="inline-flex items-center gap-1 hover:text-[#273C8B] transition-colors cursor-pointer"
