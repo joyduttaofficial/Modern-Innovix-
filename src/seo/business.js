@@ -31,8 +31,12 @@ export const BUSINESS = {
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Rail+Road%2C+Jashore+7400%2C+Bangladesh',
   logo: `${SITE_URL}/assets/aistudio/cropped-MI-Logo-_c3a49480.png`,
   ogImage: `${SITE_URL}/brand/modern-innovix-og.jpg`,
-  // Social profiles are not listed here until the owner confirms each one.
-  sameAs: [],
+  // Official profiles confirmed by the owner (16 December 2026). Add others
+  // only after the owner confirms them.
+  sameAs: [
+    'https://www.facebook.com/moderninnovix',
+    'https://www.instagram.com/moderninnovix',
+  ],
 };
 
 export const IDS = {
