@@ -424,7 +424,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.companyInfo) setCompanyInfo(parsed.companyInfo);
+        if (parsed.companyInfo) {
+          // Social links come from the code defaults (then Firestore), never
+          // from an old browser cache, so removed profiles disappear for everyone.
+          const { facebook, linkedin, instagram, youtube } = initialCompanyInfo;
+          setCompanyInfo({ ...parsed.companyInfo, facebook, linkedin, instagram, youtube });
+        }
         if (parsed.projects) setProjects(parsed.projects);
         if (parsed.services) setServices(parsed.services);
         if (parsed.statistics) setStatistics(parsed.statistics);
