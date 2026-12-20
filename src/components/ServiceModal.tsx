@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { X, Check, ArrowRight, Clock, ShieldCheck, Cpu, Layers, Images, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const ServiceModal: React.FC = () => {
-  const { activeServiceModal, setActiveServiceModal } = useData();
+  const { activeServiceModal, setActiveServiceModal, navigate } = useData();
+  const { t, localize, digits } = useLanguage();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   if (!activeServiceModal) return null;
@@ -13,6 +15,8 @@ export const ServiceModal: React.FC = () => {
     const contactSection = document.querySelector('#contact');
     if (contactSection) {
       contactSection.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('/contact');
     }
   };
 
@@ -25,7 +29,6 @@ export const ServiceModal: React.FC = () => {
         className="bg-[#FDFDFB] border border-[#E3DED6] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative animate-in zoom-in-95 duration-200 space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
         <button
           onClick={() => setActiveServiceModal(null)}
           className="absolute top-6 right-6 p-2 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-[#201F1B] hover:bg-[#273C8B] hover:text-white transition-colors z-10 cursor-pointer"
@@ -34,34 +37,31 @@ export const ServiceModal: React.FC = () => {
           <X className="w-5 h-5" />
         </button>
 
-        {/* Modal Header */}
         <div className="pr-12">
           <div className="flex items-center gap-2 mb-2">
             <span className="px-3 py-1 rounded-full bg-[#273C8B]/10 text-[#273C8B] font-mono text-xs font-bold">
-              SERVICE {activeServiceModal.number}
+              {t.services.serviceLabel} {digits(activeServiceModal.number)}
             </span>
             {activeServiceModal.subtitle && (
               <span className="text-xs font-mono text-[#77736B] uppercase tracking-wider font-semibold">
-                • {activeServiceModal.subtitle}
+                • {localize(activeServiceModal.subtitle)}
               </span>
             )}
           </div>
           <h3 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#201F1B] tracking-tight">
-            {activeServiceModal.title}
+            {localize(activeServiceModal.title)}
           </h3>
         </div>
 
-        {/* Detailed Description */}
         <div className="p-4 rounded-2xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] leading-relaxed">
-          <p>{activeServiceModal.fullDescription || activeServiceModal.description}</p>
+          <p>{localize(activeServiceModal.fullDescription || activeServiceModal.description)}</p>
         </div>
 
-        {/* Service Gallery Showcase */}
         {gallery.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-[#273C8B]">
               <Images className="w-4 h-4" />
-              <span>Service Portfolio Showcase ({gallery.length} Photos)</span>
+              <span>{t.services.modalGallery(gallery.length)}</span>
             </div>
             <div className="relative rounded-2xl border border-[#E3DED6] bg-[#FAF6F1] overflow-hidden aspect-16/9 group">
               <img
@@ -117,12 +117,11 @@ export const ServiceModal: React.FC = () => {
           </div>
         )}
 
-        {/* Key Client Benefits */}
         {activeServiceModal.benefits && activeServiceModal.benefits.length > 0 && (
           <div>
             <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#273C8B]" />
-              <span>Key Client Benefits</span>
+              <span>{t.services.modalBenefits}</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {activeServiceModal.benefits.map((benefit, idx) => (
@@ -139,11 +138,10 @@ export const ServiceModal: React.FC = () => {
           </div>
         )}
 
-        {/* Features & Deliverables Grid */}
         <div>
           <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3 flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#273C8B]" />
-            <span>Scope of Deliverables</span>
+            <span>{t.services.modalScope}</span>
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {activeServiceModal.features.map((feat, idx) => (
@@ -159,12 +157,11 @@ export const ServiceModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Tech Stack & Engineering Tools */}
         {activeServiceModal.techStack && activeServiceModal.techStack.length > 0 && (
           <div>
             <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3 flex items-center gap-2">
               <Cpu className="w-4 h-4 text-[#273C8B]" />
-              <span>Technology Stack & Architecture</span>
+              <span>{t.services.modalTech}</span>
             </h4>
             <div className="flex flex-wrap gap-2">
               {activeServiceModal.techStack.map((tech, idx) => (
@@ -176,18 +173,17 @@ export const ServiceModal: React.FC = () => {
           </div>
         )}
 
-        {/* Workflow Process Steps */}
         {activeServiceModal.processSteps && activeServiceModal.processSteps.length > 0 && (
           <div>
             <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3 flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#273C8B]" />
-              <span>Project Delivery Process</span>
+              <span>{t.services.modalProcess}</span>
             </h4>
             <div className="space-y-2.5">
               {activeServiceModal.processSteps.map((step, idx) => (
                 <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-white border border-[#E3DED6]">
                   <span className="font-mono text-xs font-bold text-[#273C8B] bg-[#273C8B]/10 px-2 py-0.5 rounded-md shrink-0">
-                    {step.stepNumber}
+                    {digits(step.stepNumber)}
                   </span>
                   <div>
                     <h5 className="text-xs font-bold text-[#201F1B]">{step.title}</h5>
@@ -199,11 +195,10 @@ export const ServiceModal: React.FC = () => {
           </div>
         )}
 
-        {/* Timeline & Action Footer */}
         <div className="pt-4 border-t border-[#E3DED6] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs font-mono text-[#77736B] flex items-center gap-2">
             <Clock className="w-4 h-4 text-[#273C8B]" />
-            <span>{activeServiceModal.estimatedTimeline || 'Flexible Sprint Scheduling'}</span>
+            <span>{activeServiceModal.estimatedTimeline ? localize(activeServiceModal.estimatedTimeline) : t.services.modalFlexible}</span>
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
@@ -211,14 +206,14 @@ export const ServiceModal: React.FC = () => {
               onClick={() => setActiveServiceModal(null)}
               className="px-5 py-2.5 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#E3DED6] transition-all cursor-pointer"
             >
-              Close
+              {t.services.modalClose}
             </button>
 
             <button
               onClick={handleStartInquiry}
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-all shadow-xs cursor-pointer"
             >
-              <span>Request Service Quotation</span>
+              <span>{t.services.modalQuote}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

@@ -10,6 +10,19 @@
   h1, h2, h3, h4, .font-serif-display {
     font-family: 'DM Serif Display', Georgia, serif;
   }
+
+  html[lang="bn"] body {
+    font-family: 'Hind Siliguri', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  html[lang="bn"] h1,
+  html[lang="bn"] h2,
+  html[lang="bn"] h3,
+  html[lang="bn"] h4,
+  html[lang="bn"] .font-serif-display {
+    font-family: 'Hind Siliguri', 'DM Serif Display', Georgia, serif;
+    letter-spacing: 0;
+  }
 }
 
 /* Custom Editorial Utilities */

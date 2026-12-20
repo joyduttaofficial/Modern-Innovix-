@@ -15,6 +15,8 @@ export interface Project {
   mockupUrl: string;
   galleryUrls?: string[];
   awardText?: string;
+  showOnHome?: boolean;
+  homeOrder?: number;
   createdAt?: string;
 }
 

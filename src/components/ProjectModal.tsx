@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { X, ExternalLink, Trophy, CheckCircle2, Images, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const ProjectModal: React.FC = () => {
   const { activeProjectModal, setActiveProjectModal } = useData();
+  const { t, localize } = useLanguage();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   if (!activeProjectModal) return null;
 
-  // Combine mockupUrl and galleryUrls into a full list of project pictures
   const allImages = [
     activeProjectModal.mockupUrl,
     ...(activeProjectModal.galleryUrls || [])
@@ -22,7 +23,6 @@ export const ProjectModal: React.FC = () => {
         className="bg-[#FDFDFB] border border-[#E3DED6] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
         <button
           onClick={() => setActiveProjectModal(null)}
           className="absolute top-6 right-6 p-2 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-[#201F1B] hover:bg-[#273C8B] hover:text-white transition-colors cursor-pointer z-10"
@@ -31,14 +31,13 @@ export const ProjectModal: React.FC = () => {
           <X className="w-5 h-5" />
         </button>
 
-        {/* Modal Header */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2">
             <span className="px-3 py-1 rounded-full bg-[#273C8B] text-white text-xs font-semibold">
-              {activeProjectModal.status}
+              {localize(activeProjectModal.status)}
             </span>
             <span className="text-xs text-[#77736B] font-mono">
-              {activeProjectModal.category}
+              {localize(activeProjectModal.category)}
             </span>
           </div>
 
@@ -49,12 +48,11 @@ export const ProjectModal: React.FC = () => {
           {activeProjectModal.awardText && (
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#273C8B]/10 text-[#273C8B] text-xs font-medium mt-1">
               <Trophy className="w-3.5 h-3.5" />
-              <span>{activeProjectModal.awardText}</span>
+              <span>{localize(activeProjectModal.awardText)}</span>
             </div>
           )}
         </div>
 
-        {/* Main Preview Frame & Navigation */}
         <div className="space-y-3 mb-6">
           <div className="relative rounded-2xl border border-[#E3DED6] bg-[#FAF6F1] overflow-hidden aspect-16/10 group">
             <img
@@ -66,7 +64,6 @@ export const ProjectModal: React.FC = () => {
               className="w-full h-full object-cover object-top transition-all duration-300"
             />
 
-            {/* Slider Navigation Arrows if multiple pictures */}
             {allImages.length > 1 && (
               <>
                 <button
@@ -93,12 +90,11 @@ export const ProjectModal: React.FC = () => {
             )}
           </div>
 
-          {/* Multiple Pictures Thumbnail Grid */}
           {allImages.length > 1 && (
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-[#273C8B]">
                 <Images className="w-3.5 h-3.5" />
-                <span>Project Gallery ({allImages.length} Screenshots)</span>
+                <span>{t.projects.modalGallery(allImages.length)}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {allImages.map((img, idx) => (
@@ -120,20 +116,18 @@ export const ProjectModal: React.FC = () => {
           )}
         </div>
 
-        {/* Overview & Deep Details */}
         <div className="space-y-4 mb-6">
           <h4 className="font-serif-display text-lg font-bold text-[#201F1B]">
-            Project Overview & Engineering Scope
+            {t.projects.modalOverview}
           </h4>
           <p className="text-sm text-[#77736B] leading-relaxed">
-            {activeProjectModal.fullDescription || activeProjectModal.description}
+            {localize(activeProjectModal.fullDescription || activeProjectModal.description)}
           </p>
         </div>
 
-        {/* Feature Tags */}
         <div className="mb-8">
           <h4 className="text-xs font-mono uppercase text-[#201F1B] font-bold mb-3">
-            Key Architecture & Features
+            {t.projects.modalFeatures}
           </h4>
           <div className="flex flex-wrap gap-2">
             {activeProjectModal.featureTags.map((tag, idx) => (
@@ -142,13 +136,12 @@ export const ProjectModal: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-xs font-medium text-[#201F1B]"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#273C8B]" />
-                <span>{tag}</span>
+                <span>{localize(tag)}</span>
               </span>
             ))}
           </div>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#E3DED6]">
           {activeProjectModal.websiteUrl && (
             <a
@@ -157,7 +150,7 @@ export const ProjectModal: React.FC = () => {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-all shadow-xs"
             >
-              <span>Visit Live Website</span>
+              <span>{t.projects.modalVisitLive}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}
@@ -166,7 +159,7 @@ export const ProjectModal: React.FC = () => {
             onClick={() => setActiveProjectModal(null)}
             className="px-6 py-2.5 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] hover:bg-[#E3DED6] transition-all cursor-pointer"
           >
-            Close Window
+            {t.projects.modalClose}
           </button>
         </div>
 

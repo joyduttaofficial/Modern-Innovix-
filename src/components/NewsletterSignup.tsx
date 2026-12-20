@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, OperationType, handleFirestoreError } from '../lib/firebase';
+import { useLanguage } from '../context/LanguageContext';
 import { Mail, ArrowRight, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -30,6 +31,7 @@ function storeSubscribedEmail(email: string): void {
 }
 
 export const NewsletterSignup: React.FC = () => {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [feedbackMessage, setFeedbackMessage] = useState('');
@@ -52,20 +54,20 @@ export const NewsletterSignup: React.FC = () => {
 
     if (!trimmed) {
       setStatus('error');
-      setFeedbackMessage('Please enter your email address.');
+      setFeedbackMessage(t.newsletter.errEmpty);
       return;
     }
 
     if (trimmed.length < 5 || trimmed.length > 254 || !EMAIL_REGEX.test(trimmed)) {
       setStatus('error');
-      setFeedbackMessage('Please enter a valid email address (e.g. name@company.com).');
+      setFeedbackMessage(t.newsletter.errInvalid);
       return;
     }
 
     const storedEmails = getStoredSubscribedEmails();
     if (storedEmails.includes(trimmed)) {
       setStatus('success');
-      setFeedbackMessage('This email is already subscribed to Modern Innovix updates.');
+      setFeedbackMessage(t.newsletter.already);
       return;
     }
 
@@ -76,11 +78,11 @@ export const NewsletterSignup: React.FC = () => {
       await persistSubscriber(trimmed);
       storeSubscribedEmail(trimmed);
       setStatus('success');
-      setFeedbackMessage('Subscribed successfully. Thank you for joining our newsletter.');
+      setFeedbackMessage(t.newsletter.success);
       setEmail('');
     } catch {
       setStatus('error');
-      setFeedbackMessage('Unable to subscribe right now. Please check your connection and try again.');
+      setFeedbackMessage(t.newsletter.errFail);
     }
   };
 
@@ -89,13 +91,14 @@ export const NewsletterSignup: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         <div className="lg:col-span-6 space-y-2">
           <div className="text-xs font-mono font-semibold uppercase tracking-widest text-[#273C8B]">
-            Newsletter
+            {t.newsletter.eyebrow}
           </div>
           <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#201F1B] tracking-tight">
-            Stay ahead on software &amp; <span className="italic text-[#273C8B] font-normal">AI insights.</span>
+            {t.newsletter.titleStart}
+            <span className="italic text-[#273C8B] font-normal">{t.newsletter.titleAccent}</span>
           </h3>
           <p className="text-xs sm:text-sm text-[#77736B] leading-relaxed max-w-lg">
-            Receive practical updates on custom software engineering, ERP automation, and new releases from Modern Innovix.
+            {t.newsletter.subtitle}
           </p>
         </div>
 
@@ -104,7 +107,7 @@ export const NewsletterSignup: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <label htmlFor="footer-newsletter-email" className="sr-only">
-                  Email address
+                  {t.newsletter.emailSrOnly}
                 </label>
                 <Mail className="w-4 h-4 text-[#77736B] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -118,7 +121,7 @@ export const NewsletterSignup: React.FC = () => {
                       setFeedbackMessage('');
                     }
                   }}
-                  placeholder="Enter your work email"
+                  placeholder={t.newsletter.placeholder}
                   maxLength={254}
                   disabled={status === 'submitting'}
                   aria-invalid={status === 'error'}
@@ -137,11 +140,11 @@ export const NewsletterSignup: React.FC = () => {
                 {status === 'submitting' ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Subscribing...</span>
+                    <span>{t.newsletter.subscribing}</span>
                   </>
                 ) : (
                   <>
-                    <span>Subscribe</span>
+                    <span>{t.newsletter.subscribe}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}

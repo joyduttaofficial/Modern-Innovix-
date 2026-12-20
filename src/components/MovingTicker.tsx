@@ -1,17 +1,10 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export const MovingTicker: React.FC = () => {
-  const tickerItems = [
-    "WEBSITE DEVELOPMENT",
-    "SOFTWARE DEVELOPMENT",
-    "AI SOLUTIONS",
-    "DIGITAL MARKETING",
-    "SEO OPTIMIZATION",
-    "GRAPHIC DESIGN",
-    "WORDPRESS DEVELOPMENT",
-    "CUSTOM SOFTWARE"
-  ];
+  const { t } = useLanguage();
+  const tickerItems = t.ticker;
 
   // Repeat items for seamless infinite scroll loop
   const repeatedItems = [...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems];

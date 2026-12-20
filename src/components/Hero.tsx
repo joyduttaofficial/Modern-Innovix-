@@ -1,12 +1,14 @@
 import React, { useRef } from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { ArrowRight, Check, Trophy, Sparkles } from 'lucide-react';
 import { TechCanvas } from './TechCanvas';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { FadeIn, StaggerContainer, StaggerItem, HoverCard } from './AnimatedSection';
 
 export const Hero: React.FC = () => {
-  const { companyInfo } = useData();
+  const { companyInfo, navigate } = useData();
+  const { t, localize } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -17,17 +19,12 @@ export const Hero: React.FC = () => {
   const canvasY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
   const canvasOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.35]);
 
-  const highlightPoints = [
-    'Custom Software Development',
-    'Modern Website Development',
-    'Digital Transformation',
-    'Scalable Digital Solutions'
-  ];
-
-  const handleScroll = (href: string) => {
+  const handleScroll = (href: string, fallbackPath: string) => {
     const element = document.querySelector(href);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate(fallbackPath);
     }
   };
 
@@ -59,7 +56,7 @@ export const Hero: React.FC = () => {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#273C8B]"></span>
             </span>
             <h1 className="text-xs font-semibold tracking-wider text-[#273C8B] uppercase font-mono">
-              Custom Software, Website Development &amp; Digital Marketing in Bangladesh
+              {t.hero.eyebrow}
             </h1>
           </motion.div>
         </FadeIn>
@@ -67,22 +64,22 @@ export const Hero: React.FC = () => {
         {/* Main Headline & Staggered Hero Content */}
         <div className="max-w-4xl">
           <FadeIn immediate direction="up" delay={0.15}>
-            <p className="font-serif-display text-4xl sm:text-6xl lg:text-7xl font-bold text-[#201F1B] tracking-tight leading-[1.1] mb-6">
-              {companyInfo.heroHeadline}{' '}
+            <p className="font-serif-display text-4xl sm:text-6xl lg:text-7xl font-bold text-[#201F1B] tracking-tight leading-[1.12] mb-6">
+              {localize(companyInfo.heroHeadline)}{' '}
               <motion.span
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, delay: 0.35, ease: [0.21, 0.47, 0.32, 0.98] }}
                 className="font-serif-display italic text-[#273C8B] font-normal block sm:inline relative"
               >
-                {companyInfo.heroHighlightWord}
+                {localize(companyInfo.heroHighlightWord)}
               </motion.span>
             </p>
           </FadeIn>
 
           <FadeIn immediate direction="up" delay={0.28}>
             <p className="text-lg sm:text-xl text-[#77736B] leading-relaxed max-w-2xl font-normal mb-8">
-              {companyInfo.heroSubheadline}
+              {localize(companyInfo.heroSubheadline)}
             </p>
           </FadeIn>
 
@@ -93,13 +90,13 @@ export const Hero: React.FC = () => {
                 href="/contact"
                 onClick={(e) => {
                   e.preventDefault();
-                  handleScroll('#contact');
+                  handleScroll('#contact', '/contact');
                 }}
                 whileHover={{ scale: 1.04, boxShadow: '0 12px 24px -6px rgba(39, 60, 139, 0.35)' }}
                 whileTap={{ scale: 0.96 }}
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#273C8B] text-white font-medium text-base transition-all shadow-md active:scale-95 group"
               >
-                <span>Start a Project</span>
+                <span>{t.hero.startCta}</span>
                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
               </motion.a>
 
@@ -107,14 +104,14 @@ export const Hero: React.FC = () => {
                 href="/projects"
                 onClick={(e) => {
                   e.preventDefault();
-                  handleScroll('#projects');
+                  handleScroll('#projects', '/projects');
                 }}
                 whileHover={{ scale: 1.03, backgroundColor: '#FAF6F1', borderColor: '#273C8B' }}
                 whileTap={{ scale: 0.96 }}
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#FDFDFB]/90 backdrop-blur-xs text-[#201F1B] border border-[#E3DED6] font-medium text-base transition-all active:scale-95 shadow-2xs"
               >
                 <Sparkles className="w-4 h-4 text-[#273C8B]" />
-                <span>Explore Our Work</span>
+                <span>{t.hero.exploreCta}</span>
               </motion.a>
             </div>
           </FadeIn>
@@ -133,7 +130,7 @@ export const Hero: React.FC = () => {
 
           {/* 4 Checkmark Features */}
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-            {highlightPoints.map((point, index) => (
+            {t.hero.highlights.map((point, index) => (
               <StaggerItem key={index}>
                 <motion.div
                   whileHover={{ x: 4 }}
@@ -158,10 +155,10 @@ export const Hero: React.FC = () => {
               </div>
               <div>
                 <div className="text-xs font-semibold text-[#201F1B]">
-                  Modern Innovix Excellence
+                  {t.hero.badgeTitle}
                 </div>
                 <div className="text-xs text-[#77736B]">
-                  Dedicated Quality Software & AI Studio
+                  {t.hero.badgeSubtitle}
                 </div>
               </div>
             </HoverCard>

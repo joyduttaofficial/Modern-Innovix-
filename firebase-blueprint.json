@@ -43,7 +43,9 @@
         "mockupUrl": { "type": "string" },
         "websiteUrl": { "type": "string" },
         "appStoreUrl": { "type": "string" },
-        "playStoreUrl": { "type": "string" }
+        "playStoreUrl": { "type": "string" },
+        "showOnHome": { "type": "boolean" },
+        "homeOrder": { "type": "number" }
       },
       "required": ["title", "category", "description"]
     },

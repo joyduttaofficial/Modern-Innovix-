@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import {
   X,
   Lock,
@@ -22,7 +23,8 @@ import {
   Copy,
   RefreshCw,
   ExternalLink,
-  Layers
+  Layers,
+  Star
 } from 'lucide-react';
 import { Project, BlogPost, Service, ProjectStatus } from '../types';
 import { compressImageFile, IMAGE_LIMITS } from '../utils/imageCompressor';
@@ -66,6 +68,7 @@ export const AdminModal: React.FC = () => {
     saveStatistics,
     resetToDefaults
   } = useData();
+  const { t, localize, digits } = useLanguage();
 
   // Save feedback shown at the top of the CMS panel.
   const [isSaving, setIsSaving] = useState(false);
@@ -140,7 +143,9 @@ export const AdminModal: React.FC = () => {
     mockupUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
     galleryUrls: [],
     websiteUrl: '',
-    awardText: ''
+    awardText: '',
+    showOnHome: false,
+    homeOrder: 0
   });
 
   // Services Edit Form State
@@ -195,12 +200,46 @@ export const AdminModal: React.FC = () => {
     setAuthNotice('Still not verified. Click the link in the email first, then try again.');
   };
 
+  const handleToggleHomeProject = async (proj: Project) => {
+    if (isSaving) return;
+    const pinnedOthers = projects.filter((item) => item.showOnHome && item.id !== proj.id);
+    if (proj.showOnHome) {
+      await runSave(
+        () => updateProject(proj.id, { showOnHome: false, homeOrder: 0 }),
+        `"${proj.title}" removed from homepage Top 3.`
+      );
+      return;
+    }
+    if (pinnedOthers.length >= 3) {
+      setStatus({ kind: 'error', text: t.admin.projectsTab.maxThreeErr });
+      return;
+    }
+    const usedSlots = new Set(pinnedOthers.map((item) => item.homeOrder).filter((n): n is number => typeof n === 'number' && n >= 1 && n <= 3));
+    const nextSlot = [1, 2, 3].find((slot) => !usedSlots.has(slot)) || pinnedOthers.length + 1;
+    await runSave(
+      () => updateProject(proj.id, { showOnHome: true, homeOrder: nextSlot }),
+      `"${proj.title}" pinned to Homepage #${nextSlot}.`
+    );
+  };
+
   const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving) return;
+    if (projectForm.showOnHome) {
+      const pinnedOthers = projects.filter((item) => item.showOnHome && item.id !== editingProjectId);
+      if (pinnedOthers.length >= 3) {
+        setStatus({ kind: 'error', text: t.admin.projectsTab.maxThreeErr });
+        return;
+      }
+    }
+    const payload: Omit<Project, 'id'> = {
+      ...projectForm,
+      showOnHome: Boolean(projectForm.showOnHome),
+      homeOrder: projectForm.showOnHome ? (projectForm.homeOrder && projectForm.homeOrder >= 1 && projectForm.homeOrder <= 3 ? projectForm.homeOrder : 1) : 0
+    };
     const ok = editingProjectId
-      ? await runSave(() => updateProject(editingProjectId, projectForm), `"${projectForm.title.trim()}" updated. It is now live on the website.`)
-      : await runSave(() => addProject(projectForm), `"${projectForm.title.trim()}" added. It is now live on the Portfolio page.`);
+      ? await runSave(() => updateProject(editingProjectId, payload), `"${projectForm.title.trim()}" updated. It is now live on the website.`)
+      : await runSave(() => addProject(payload), `"${projectForm.title.trim()}" added. It is now live on the Portfolio page.`);
     if (!ok) return; // keep the form open so nothing typed is lost
     setEditingProjectId(null);
     setIsAddingProject(false);
@@ -214,7 +253,9 @@ export const AdminModal: React.FC = () => {
       mockupUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
       galleryUrls: [],
       websiteUrl: '',
-      awardText: ''
+      awardText: '',
+      showOnHome: false,
+      homeOrder: 0
     });
   };
 
@@ -263,10 +304,10 @@ export const AdminModal: React.FC = () => {
             </div>
             <div>
               <h3 className="font-serif-display text-lg font-bold text-[#201F1B]">
-                Modern Innovix Admin CMS
+                {t.admin.cmsTitle}
               </h3>
               <p className="text-[11px] text-[#77736B]">
-                Content & Multi-Picture Gallery Management System
+                {t.admin.cmsSubtitle}
               </p>
             </div>
           </div>
@@ -278,7 +319,7 @@ export const AdminModal: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E3DED6]/50 text-xs text-[#201F1B] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Log Out</span>
+                <span>{t.admin.logout}</span>
               </button>
             )}
 
@@ -302,10 +343,10 @@ export const AdminModal: React.FC = () => {
 
             <div>
               <h4 className="font-serif-display text-2xl font-bold text-[#201F1B]">
-                Super Admin Login
+                {t.admin.loginTitle}
               </h4>
               <p className="text-xs text-[#77736B] mt-1">
-                Sign in with the Super Admin account to manage Modern Innovix settings, multi-photo galleries, services, and client inquiries.
+                {t.admin.loginSubtitle}
               </p>
             </div>
 
@@ -344,7 +385,7 @@ export const AdminModal: React.FC = () => {
 
               <div>
                 <label htmlFor="super-admin-email" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
-                  Admin Email
+                  {t.admin.emailLabel}
                 </label>
                 <input
                   id="super-admin-email"
@@ -364,7 +405,7 @@ export const AdminModal: React.FC = () => {
 
               <div>
                 <label htmlFor="super-admin-password" className="block text-xs font-semibold text-[#201F1B] mb-1.5">
-                  Password
+                  {t.admin.passwordLabel}
                 </label>
                 <div className="relative">
                   <input
@@ -375,7 +416,7 @@ export const AdminModal: React.FC = () => {
                       setPasswordInput(e.target.value);
                       if (authError) setAuthError('');
                     }}
-                    placeholder="Enter password"
+                    placeholder={t.admin.passwordLabel}
                     autoComplete="current-password"
                     className="w-full px-4 py-2.5 pr-11 rounded-xl bg-[#FAF6F1] border border-[#E3DED6] text-sm text-[#201F1B] focus:outline-hidden focus:border-[#273C8B] transition-colors"
                     required
@@ -396,7 +437,7 @@ export const AdminModal: React.FC = () => {
                 disabled={isSigningIn}
                 className="w-full py-3 rounded-full bg-[#273C8B] text-white font-semibold text-xs hover:bg-[#1E2F70] transition-colors shadow-xs cursor-pointer disabled:opacity-60"
               >
-                {isSigningIn ? 'Signing in…' : 'Sign In to Super Admin CMS'}
+                {isSigningIn ? t.admin.signingIn : t.admin.signInBtn}
               </button>
             </form>
             )}
@@ -413,7 +454,7 @@ export const AdminModal: React.FC = () => {
                 }`}
               >
                 <Building2 className="w-4 h-4" />
-                <span>Company Profile</span>
+                <span>{t.admin.tabs.info}</span>
               </button>
 
               <button
@@ -424,11 +465,11 @@ export const AdminModal: React.FC = () => {
               >
                 <div className="flex items-center gap-2.5">
                   <Inbox className="w-4 h-4" />
-                  <span>Client Inquiries</span>
+                  <span>{t.admin.tabs.inquiries}</span>
                 </div>
                 {inquiries.length > 0 && (
                   <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'inquiries' ? 'bg-white text-[#273C8B]' : 'bg-[#273C8B] text-white'}`}>
-                    {inquiries.length}
+                    {digits(inquiries.length)}
                   </span>
                 )}
               </button>
@@ -440,7 +481,7 @@ export const AdminModal: React.FC = () => {
                 }`}
               >
                 <Layers className="w-4 h-4" />
-                <span>Services CMS</span>
+                <span>{t.admin.tabs.services}</span>
               </button>
 
               <button
@@ -450,7 +491,7 @@ export const AdminModal: React.FC = () => {
                 }`}
               >
                 <FolderGit2 className="w-4 h-4" />
-                <span>Projects CMS</span>
+                <span>{t.admin.tabs.projects}</span>
               </button>
 
               <button
@@ -460,7 +501,7 @@ export const AdminModal: React.FC = () => {
                 }`}
               >
                 <FileText className="w-4 h-4" />
-                <span>Blogs & Insights</span>
+                <span>{t.admin.tabs.blogs}</span>
               </button>
 
               <button
@@ -470,7 +511,7 @@ export const AdminModal: React.FC = () => {
                 }`}
               >
                 <BarChart3 className="w-4 h-4" />
-                <span>Statistics</span>
+                <span>{t.admin.tabs.stats}</span>
               </button>
 
               <button
@@ -480,7 +521,7 @@ export const AdminModal: React.FC = () => {
                 }`}
               >
                 <Globe className="w-4 h-4" />
-                <span>Dynamic XML Sitemap</span>
+                <span>{t.admin.tabs.sitemap}</span>
               </button>
 
               <button
@@ -490,7 +531,7 @@ export const AdminModal: React.FC = () => {
                 }`}
               >
                 <Database className="w-4 h-4" />
-                <span>System & Firebase</span>
+                <span>{t.admin.tabs.system}</span>
               </button>
             </div>
 
@@ -895,11 +936,14 @@ export const AdminModal: React.FC = () => {
               )}
 
               {/* TAB 4: PROJECTS CMS */}
-              {activeTab === 'projects' && (
+              {activeTab === 'projects' && (() => {
+                const pinnedProjects = projects.filter((item) => item.showOnHome);
+                const pinnedOthersCount = projects.filter((item) => item.showOnHome && item.id !== editingProjectId).length;
+                return (
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E3DED6]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#E3DED6]">
                     <h4 className="font-serif-display text-xl font-bold text-[#201F1B]">
-                      Project Showcase CMS
+                      {t.admin.projectsTab.heading}
                     </h4>
                     {!isAddingProject && !editingProjectId && (
                       <button
@@ -907,9 +951,41 @@ export const AdminModal: React.FC = () => {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Add Project</span>
+                        <span>{t.admin.projectsTab.addBtn}</span>
                       </button>
                     )}
+                  </div>
+
+                  {/* Top-3 Homepage Selection Banner */}
+                  <div className="p-4 rounded-2xl bg-[#273C8B]/5 border border-[#273C8B]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#273C8B]">
+                        <Star className="w-4 h-4 fill-[#273C8B]" />
+                        <span>
+                          {t.admin.projectsTab.homeTopBar}: {digits(pinnedProjects.length)} / {digits(3)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#77736B] mt-1">
+                        {t.admin.projectsTab.homeTopHint}
+                      </p>
+                    </div>
+                    <div className="flex gap-1.5 shrink-0">
+                      {[1, 2, 3].map((slot) => {
+                        const occupied = pinnedProjects.some((p) => p.homeOrder === slot) || pinnedProjects.length >= slot;
+                        return (
+                          <span
+                            key={slot}
+                            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-mono font-bold border ${
+                              occupied
+                                ? 'bg-[#273C8B] text-white border-[#273C8B]'
+                                : 'bg-[#FDFDFB] text-[#77736B] border-[#E3DED6]'
+                            }`}
+                          >
+                            {digits(slot)}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {(isAddingProject || editingProjectId) ? (
@@ -925,12 +1001,59 @@ export const AdminModal: React.FC = () => {
                         );
                       })()}
                       <h5 className="font-bold text-sm text-[#201F1B]">
-                        {editingProjectId ? 'Edit Project Details' : 'Add New Portfolio Project'}
+                        {editingProjectId ? t.admin.projectsTab.editHeading : t.admin.projectsTab.addHeading}
                       </h5>
+
+                      {/* Homepage Top-3 Toggle inside Form */}
+                      <div className="p-3.5 rounded-xl bg-[#FDFDFB] border border-[#E3DED6] flex flex-wrap items-center justify-between gap-3">
+                        <label className="flex items-start gap-2.5 cursor-pointer flex-1 min-w-[200px]">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(projectForm.showOnHome)}
+                            disabled={!projectForm.showOnHome && pinnedOthersCount >= 3}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              if (checked && pinnedOthersCount >= 3) {
+                                setStatus({ kind: 'error', text: t.admin.projectsTab.maxThreeErr });
+                                return;
+                              }
+                              setProjectForm((f) => ({
+                                ...f,
+                                showOnHome: checked,
+                                homeOrder: checked ? (f.homeOrder && f.homeOrder >= 1 && f.homeOrder <= 3 ? f.homeOrder : pinnedOthersCount + 1) : 0
+                              }));
+                            }}
+                            className="mt-0.5 w-4 h-4 accent-[#273C8B]"
+                          />
+                          <div>
+                            <div className="text-xs font-bold text-[#201F1B]">
+                              {t.admin.projectsTab.showOnHomeLabel}
+                            </div>
+                            <div className="text-[11px] text-[#77736B]">
+                              {t.admin.projectsTab.showOnHomeDesc}
+                            </div>
+                          </div>
+                        </label>
+
+                        {projectForm.showOnHome && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-semibold text-[#77736B]">{t.admin.projectsTab.slotLabel}:</span>
+                            <select
+                              value={projectForm.homeOrder && projectForm.homeOrder >= 1 && projectForm.homeOrder <= 3 ? projectForm.homeOrder : 1}
+                              onChange={(e) => setProjectForm((f) => ({ ...f, homeOrder: Number(e.target.value) }))}
+                              className="px-2.5 py-1 rounded-lg bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#273C8B]"
+                            >
+                              <option value={1}>{t.admin.projectsTab.slotOption(1)}</option>
+                              <option value={2}>{t.admin.projectsTab.slotOption(2)}</option>
+                              <option value={3}>{t.admin.projectsTab.slotOption(3)}</option>
+                            </select>
+                          </div>
+                        )}
+                      </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold mb-1">Title</label>
+                          <label className="block text-xs font-semibold mb-1">{t.admin.projectsTab.titleLabel}</label>
                           <input
                             type="text"
                             value={projectForm.title}
@@ -941,7 +1064,7 @@ export const AdminModal: React.FC = () => {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold mb-1">Category</label>
+                          <label className="block text-xs font-semibold mb-1">{t.admin.projectsTab.categoryLabel}</label>
                           <input
                             type="text"
                             value={projectForm.category}
@@ -952,7 +1075,7 @@ export const AdminModal: React.FC = () => {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold mb-1">Status</label>
+                          <label className="block text-xs font-semibold mb-1">{t.admin.projectsTab.statusLabel}</label>
                           <select
                             value={projectForm.status}
                             onChange={(e) => setProjectForm({ ...projectForm, status: e.target.value as ProjectStatus })}
@@ -965,7 +1088,7 @@ export const AdminModal: React.FC = () => {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold mb-1">Website URL (Optional)</label>
+                          <label className="block text-xs font-semibold mb-1">{t.admin.projectsTab.websiteLabel}</label>
                           <input
                             type="text"
                             value={projectForm.websiteUrl}
@@ -976,7 +1099,7 @@ export const AdminModal: React.FC = () => {
                         </div>
 
                         <div className="sm:col-span-2 space-y-2">
-                          <label className="block text-xs font-semibold">Primary Cover Screenshot</label>
+                          <label className="block text-xs font-semibold">{t.admin.projectsTab.coverLabel}</label>
                           <div className="flex flex-wrap items-center gap-3">
                             {projectForm.mockupUrl && (
                               <img
@@ -987,7 +1110,7 @@ export const AdminModal: React.FC = () => {
                             )}
                             <div className="flex-1 space-y-1">
                               <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-colors">
-                                <span>Upload Main Cover Image</span>
+                                <span>{t.admin.projectsTab.uploadCover}</span>
                                 <input
                                   type="file"
                                   accept="image/*"
@@ -1020,7 +1143,7 @@ export const AdminModal: React.FC = () => {
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block text-xs font-semibold mb-1">Short Description</label>
+                          <label className="block text-xs font-semibold mb-1">{t.admin.projectsTab.shortDescLabel}</label>
                           <textarea
                             rows={2}
                             value={projectForm.description}
@@ -1037,67 +1160,103 @@ export const AdminModal: React.FC = () => {
                           onClick={() => { setIsAddingProject(false); setEditingProjectId(null); }}
                           className="px-4 py-1.5 rounded-full bg-[#E3DED6] text-xs font-medium cursor-pointer"
                         >
-                          Cancel
+                          {t.admin.projectsTab.cancel}
                         </button>
                         <button
                           type="submit"
                           disabled={isSaving || estimateDocBytes(projectForm) > MAX_DOC_BYTES}
                           className="px-4 py-1.5 rounded-full bg-[#273C8B] text-white text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {isSaving ? 'Saving…' : 'Save Project'}
+                          {isSaving ? t.admin.projectsTab.saving : t.admin.projectsTab.saveProject}
                         </button>
                       </div>
                     </form>
                   ) : (
                     <div className="space-y-3">
-                      {projects.map((p) => (
-                        <div key={p.id} className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF6F1] border border-[#E3DED6]">
-                          <div>
-                            <div className="font-bold text-xs text-[#201F1B]">{p.title}</div>
-                            <div className="text-[11px] text-[#77736B]">
-                              {p.category} · Status: {p.status} · {p.galleryUrls?.length || 0} Extra Photos
+                      {projects.map((p) => {
+                        const isPinned = Boolean(p.showOnHome);
+                        const slotNum = p.homeOrder && p.homeOrder >= 1 && p.homeOrder <= 3 ? p.homeOrder : undefined;
+                        return (
+                          <div
+                            key={p.id}
+                            className={`flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border transition-colors ${
+                              isPinned
+                                ? 'bg-[#FDFDFB] border-[#273C8B]/50'
+                                : 'bg-[#FAF6F1] border-[#E3DED6]'
+                            }`}
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-bold text-xs text-[#201F1B]">{p.title}</span>
+                                {isPinned && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#273C8B] text-white text-[10px] font-semibold">
+                                    <Star className="w-2.5 h-2.5 fill-current" />
+                                    {slotNum ? t.admin.projectsTab.featuredBadge(slotNum) : t.admin.projectsTab.removeFromHome}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] text-[#77736B] mt-0.5">
+                                {localize(p.category)} · {t.admin.projectsTab.statusPrefix}: {localize(p.status)} · {digits(p.galleryUrls?.length || 0)} {t.admin.projectsTab.extraPhotos}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                disabled={isSaving}
+                                onClick={() => handleToggleHomeProject(p)}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                                  isPinned
+                                    ? 'bg-[#273C8B] text-white hover:bg-[#1E2F70]'
+                                    : 'bg-[#FDFDFB] border border-[#E3DED6] text-[#201F1B] hover:border-[#273C8B] hover:text-[#273C8B]'
+                                }`}
+                                title={isPinned ? t.admin.projectsTab.removeFromHome : t.admin.projectsTab.pinToHome}
+                              >
+                                <Star className={`w-3 h-3 ${isPinned ? 'fill-current' : ''}`} />
+                                <span>{isPinned ? t.admin.projectsTab.removeFromHome : t.admin.projectsTab.pinToHome}</span>
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setEditingProjectId(p.id);
+                                  setProjectForm({
+                                    title: p.title,
+                                    category: p.category,
+                                    description: p.description,
+                                    fullDescription: p.fullDescription || '',
+                                    featureTags: p.featureTags,
+                                    status: p.status,
+                                    mockupUrl: p.mockupUrl,
+                                    galleryUrls: p.galleryUrls || [],
+                                    websiteUrl: p.websiteUrl || '',
+                                    awardText: p.awardText || '',
+                                    showOnHome: Boolean(p.showOnHome),
+                                    homeOrder: p.homeOrder || 0
+                                  });
+                                }}
+                                className="p-1.5 text-[#273C8B] hover:bg-[#273C8B]/10 rounded cursor-pointer"
+                                title="Edit"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  if (window.confirm(`Delete "${p.title}" from the website? This cannot be undone.`)) {
+                                    runSave(() => deleteProject(p.id), `"${p.title}" deleted.`);
+                                  }
+                                }}
+                                className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                                title="Delete"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => {
-                                setEditingProjectId(p.id);
-                                setProjectForm({
-                                  title: p.title,
-                                  category: p.category,
-                                  description: p.description,
-                                  fullDescription: p.fullDescription || '',
-                                  featureTags: p.featureTags,
-                                  status: p.status,
-                                  mockupUrl: p.mockupUrl,
-                                  galleryUrls: p.galleryUrls || [],
-                                  websiteUrl: p.websiteUrl || '',
-                                  awardText: p.awardText || ''
-                                });
-                              }}
-                              className="p-1.5 text-[#273C8B] hover:bg-[#273C8B]/10 rounded cursor-pointer"
-                              title="Edit"
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => {
-                                if (window.confirm(`Delete "${p.title}" from the website? This cannot be undone.`)) {
-                                  runSave(() => deleteProject(p.id), `"${p.title}" deleted.`);
-                                }
-                              }}
-                              className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
-              )}
+                );
+              })()}
 
               {/* TAB 5: BLOGS CMS */}
               {activeTab === 'blogs' && (

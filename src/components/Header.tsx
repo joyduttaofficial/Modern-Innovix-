@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useData } from '../context/DataContext';
-import { Menu, X, Lock, ArrowUpRight } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { Menu, X, Lock, ArrowUpRight, Languages } from 'lucide-react';
 import { PageType } from '../types';
 import { AppLink } from './AppLink';
 import { PAGE_PATHS } from '../seo/meta.js';
 
 export const Header: React.FC = () => {
   const { companyInfo, currentPage, setIsAdminOpen } = useData();
+  const { lang, toggleLang, t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -19,12 +21,12 @@ export const Header: React.FC = () => {
   }, []);
 
   const navLinks: { name: string; page: PageType }[] = [
-    { name: 'Home', page: 'home' },
-    { name: 'Services', page: 'services' },
-    { name: 'Projects', page: 'projects' },
-    { name: 'About', page: 'about' },
-    { name: 'Blogs', page: 'blogs' },
-    { name: 'Contact', page: 'contact' },
+    { name: t.nav.home, page: 'home' },
+    { name: t.nav.services, page: 'services' },
+    { name: t.nav.projects, page: 'projects' },
+    { name: t.nav.about, page: 'about' },
+    { name: t.nav.blogs, page: 'blogs' },
+    { name: t.nav.contact, page: 'contact' },
   ];
 
   return (
@@ -34,11 +36,11 @@ export const Header: React.FC = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand Wordmark / Full Image Logo */}
+        {/* Brand Logo Mark */}
         <AppLink
           to="/"
           onClick={() => setMobileMenuOpen(false)}
-          aria-label={`${companyInfo.name} home`}
+          aria-label={`${companyInfo.name} ${t.nav.home}`}
           className="flex items-center group cursor-pointer"
         >
           <div className="flex items-center">
@@ -64,16 +66,19 @@ export const Header: React.FC = () => {
         </AppLink>
 
         {/* Desktop Navigation Links */}
-        <nav aria-label="Main navigation" className="hidden md:flex items-center gap-8">
+        <nav aria-label="Main navigation" className="hidden md:flex items-center gap-7 lg:gap-8">
           {navLinks.map((link) => {
-            const isActive = currentPage === link.page || (link.page === 'services' && currentPage === 'service') || (link.page === 'blogs' && currentPage === 'blogPost');
+            const isActive =
+              currentPage === link.page ||
+              (link.page === 'services' && currentPage === 'service') ||
+              (link.page === 'blogs' && currentPage === 'blogPost');
             return (
               <AppLink
-                key={link.name}
+                key={link.page}
                 to={PAGE_PATHS[link.page as keyof typeof PAGE_PATHS]}
                 onClick={() => setMobileMenuOpen(false)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`text-sm font-medium transition-colors relative py-1 cursor-pointer ${
+                className={`text-sm font-medium transition-colors relative py-1 cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'text-[#273C8B] font-bold after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-[#273C8B]'
                     : 'text-[#201F1B] hover:text-[#273C8B] after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-[#273C8B] hover:after:w-full after:transition-all'
@@ -86,41 +91,67 @@ export const Header: React.FC = () => {
         </nav>
 
         {/* Header Right CTAs */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-2.5">
+          {/* Language Switcher Button (English <-> বাংলা) */}
           <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={t.nav.langSwitchAria}
+            title={t.nav.langSwitchAria}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#273C8B]/30 bg-[#FDFDFB] text-xs font-semibold text-[#273C8B] hover:bg-[#273C8B] hover:text-white hover:border-[#273C8B] transition-all cursor-pointer shadow-2xs whitespace-nowrap"
+          >
+            <Languages className="w-3.5 h-3.5 shrink-0" />
+            <span className={lang === 'en' ? 'font-bold' : 'font-mono tracking-wide'}>
+              {t.nav.langSwitch}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsAdminOpen(true)}
-            className="p-2 text-[#77736B] hover:text-[#273C8B] transition-colors rounded-full hover:bg-[#E3DED6]/50"
-            title="Admin CMS Settings"
-            aria-label="Admin panel"
+            className="p-2 text-[#77736B] hover:text-[#273C8B] transition-colors rounded-full hover:bg-[#E3DED6]/50 cursor-pointer"
+            title={t.nav.adminPanel}
+            aria-label={t.nav.adminPanel}
           >
             <Lock className="w-4 h-4" />
           </button>
 
           <AppLink
             to="/contact"
-            className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-xs hover:shadow-md active:scale-95 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-xs hover:shadow-md active:scale-95 cursor-pointer whitespace-nowrap ${
               currentPage === 'contact'
                 ? 'bg-[#1E2F70] text-white ring-2 ring-[#273C8B]'
                 : 'bg-[#273C8B] text-white hover:bg-[#1E2F70]'
             }`}
           >
-            <span>Start a Project</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <span>{t.nav.startProject}</span>
+            <ArrowUpRight className="w-4 h-4 shrink-0" />
           </AppLink>
         </div>
 
-        {/* Mobile Hamburger Button */}
+        {/* Mobile Actions: Language Button + Admin + Hamburger */}
         <div className="flex sm:hidden items-center gap-2">
           <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={t.nav.langSwitchAria}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#273C8B]/30 bg-[#FDFDFB] text-xs font-semibold text-[#273C8B] hover:bg-[#273C8B] hover:text-white transition-colors cursor-pointer"
+          >
+            <Languages className="w-3.5 h-3.5 shrink-0" />
+            <span>{t.nav.langSwitch}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setIsAdminOpen(true)}
-            className="p-2 text-[#77736B] hover:text-[#273C8B] transition-colors"
-            aria-label="Admin panel"
+            className="p-2 text-[#77736B] hover:text-[#273C8B] transition-colors cursor-pointer"
+            aria-label={t.nav.adminPanel}
           >
             <Lock className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[#201F1B] hover:text-[#273C8B] transition-colors"
+            className="p-2 text-[#201F1B] hover:text-[#273C8B] transition-colors cursor-pointer"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -135,7 +166,7 @@ export const Header: React.FC = () => {
           <div className="flex flex-col space-y-2">
             {navLinks.map((link) => (
               <AppLink
-                key={link.name}
+                key={link.page}
                 to={PAGE_PATHS[link.page as keyof typeof PAGE_PATHS]}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`text-left text-base font-medium py-2 border-b border-[#E3DED6]/50 ${
@@ -152,7 +183,7 @@ export const Header: React.FC = () => {
               onClick={() => setMobileMenuOpen(false)}
               className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#273C8B] text-white font-medium text-sm shadow-xs"
             >
-              <span>Start a Project</span>
+              <span>{t.nav.startProject}</span>
               <ArrowUpRight className="w-4 h-4" />
             </AppLink>
           </div>

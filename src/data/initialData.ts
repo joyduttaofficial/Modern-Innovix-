@@ -35,7 +35,9 @@ export const initialProjects: Project[] = [
     featureTags: ["Artificial Intelligence", "EdTech", "Language Learning", "Personalized Education"],
     status: "Live",
     mockupUrl: "/assets/aistudio/image_a4433d04.png", // Shikhi AI screenshot reference
-    awardText: "National AI Innovation Showcase Participant"
+    awardText: "National AI Innovation Showcase Participant",
+    showOnHome: true,
+    homeOrder: 1
   },
   {
     id: "project-2",
@@ -46,7 +48,9 @@ export const initialProjects: Project[] = [
     fullDescription: "Next Blood BD bridges the critical gap between blood seekers and voluntary blood donors across Bangladesh. Featuring location-based donor search, emergency SMS alerts, verified donor badges, and seamless request routing, the platform facilitates life-saving connections in real time during emergency health crises.",
     featureTags: ["Blood Donation", "Social Impact", "Web Platform", "Community Technology"],
     status: "Live",
-    mockupUrl: "/assets/aistudio/image_984c8365.png" // Screenshot reference
+    mockupUrl: "/assets/aistudio/image_984c8365.png", // Screenshot reference
+    showOnHome: true,
+    homeOrder: 2
   },
   {
     id: "project-3",
@@ -56,7 +60,9 @@ export const initialProjects: Project[] = [
     fullDescription: "Modern Store Management gives retail owners and chain managers complete operational visibility. Features include multi-branch barcode inventory tracking, point-of-sale (POS) terminal, automated profit & loss reporting, supplier credit management, and real-time expense analytics.",
     featureTags: ["Inventory Management", "Business Automation", "Accounting", "Retail Management"],
     status: "Live",
-    mockupUrl: "https://images.unsplash.com/photo-1556742049-0a670f4a45a1?q=80&w=1200&auto=format&fit=crop"
+    mockupUrl: "https://images.unsplash.com/photo-1556742049-0a670f4a45a1?q=80&w=1200&auto=format&fit=crop",
+    showOnHome: true,
+    homeOrder: 3
   }
 ];
 

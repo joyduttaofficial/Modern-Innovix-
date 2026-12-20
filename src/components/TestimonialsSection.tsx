@@ -2,87 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, PanInfo, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Quote } from 'lucide-react';
 import { FadeIn } from './AnimatedSection';
-
-interface TestimonialItem {
-  id: string;
-  quote: string;
-  outcome: string;
-  authorName: string;
-  role: string;
-  organization: string;
-  location: string;
-  project: string;
-  industry: string;
-  initials: string;
-}
-
-const CLIENT_REVIEWS: TestimonialItem[] = [
-  {
-    id: 'review-1',
-    quote:
-      'Before working with Modern Innovix, our three retail branches tracked daily sales and supplier dues in separate spreadsheets. Their Modern Store Management system unified billing, barcode stock, and profit reporting in under four weeks—cutting our daily closing reconciliation from two hours to ten minutes.',
-    outcome: '90% faster daily branch reconciliation',
-    authorName: 'Tariqul Islam',
-    role: 'Managing Partner',
-    organization: 'Rahman Fashion & Apparel',
-    location: 'Jashore, Bangladesh',
-    project: 'Modern Store Management',
-    industry: 'Retail POS & Inventory',
-    initials: 'TI',
-  },
-  {
-    id: 'review-2',
-    quote:
-      'We needed a dependable emergency blood donor network that stayed fast even on low-bandwidth mobile connections. Joy and the engineering team delivered Next Blood BD with location filtering and instant donor matching—helping our volunteers coordinate urgent requests across districts without phone bottlenecks.',
-    outcome: 'Sub-second donor search across 64 districts',
-    authorName: 'Nusrat Jahan Chowdhury',
-    role: 'Operations Coordinator',
-    organization: 'Next Blood BD Initiative',
-    location: 'Dhaka, Bangladesh',
-    project: 'Next Blood BD',
-    industry: 'HealthTech Platform',
-    initials: 'NJ',
-  },
-  {
-    id: 'review-3',
-    quote:
-      'Our previous corporate website looked outdated and barely brought in organic inquiries. Modern Innovix rebuilt our site architecture around clean technical SEO and clear service pages. Within three months of launch, qualified consultation requests from search more than doubled.',
-    outcome: '2.3x increase in organic consultation leads',
-    authorName: 'Mahmudul Hasan',
-    role: 'Director',
-    organization: 'Khulna Agro & Cold Storage Ltd.',
-    location: 'Khulna, Bangladesh',
-    project: 'Corporate Web & Technical SEO',
-    industry: 'Agribusiness & Logistics',
-    initials: 'MH',
-  },
-  {
-    id: 'review-4',
-    quote:
-      'Building an adaptive AI study companion meant balancing accuracy with an approachable student experience. Modern Innovix architected Shekhar Sathi AI with structured lesson flows and conversational tutoring that students in both urban and regional schools adopted effortlessly.',
-    outcome: '4.8/5 student lesson completion feedback',
-    authorName: 'Farhana Yasmin',
-    role: 'Academic Program Lead',
-    organization: 'EduBridge Learning Network',
-    location: 'Dhaka, Bangladesh',
-    project: 'Shekhar Sathi AI',
-    industry: 'AI & EdTech',
-    initials: 'FY',
-  },
-  {
-    id: 'review-5',
-    quote:
-      'We engaged Modern Innovix to replace manual factory production sheets and raw-material ledgers with a custom ERP portal. Their team spent time understanding our floor supervisors first, so adoption was immediate and stock discrepancies dropped from the very first month.',
-    outcome: 'Zero manual ledger handoffs across shifts',
-    authorName: 'Kamrul Ahsan',
-    role: 'Head of Operations',
-    organization: 'Bengal Packaging & Mills',
-    location: 'Jashore, Bangladesh',
-    project: 'Custom Factory ERP',
-    industry: 'Manufacturing Software',
-    initials: 'KA',
-  },
-];
+import { useLanguage } from '../context/LanguageContext';
 
 const slideVariants = {
   enter: (direction: number) => ({
@@ -102,12 +22,15 @@ const slideVariants = {
 const SWIPE_THRESHOLD = 45;
 
 export const TestimonialsSection: React.FC = () => {
+  const { t, digits } = useLanguage();
+  const reviews = t.testimonials.reviews;
+
   const [[activeIndex, direction], setSlide] = useState<[number, number]>([0, 0]);
   const [isPaused, setIsPaused] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
-  const total = CLIENT_REVIEWS.length;
-  const current = CLIENT_REVIEWS[activeIndex];
+  const total = reviews.length;
+  const current = reviews[activeIndex] || reviews[0];
 
   const paginate = useCallback(
     (step: number) => {
@@ -169,15 +92,17 @@ export const TestimonialsSection: React.FC = () => {
           <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
-                04 — CLIENT REVIEWS
+                {t.testimonials.eyebrow}
               </div>
               <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight">
-                Trusted by teams who{' '}
-                <span className="font-serif-display italic text-[#273C8B]">ship with us.</span>
+                {t.testimonials.titleStart}
+                <span className="font-serif-display italic text-[#273C8B]">
+                  {t.testimonials.titleAccent}
+                </span>
               </h2>
             </div>
             <p className="text-sm sm:text-base text-[#77736B] max-w-md">
-              Feedback from founders, operations leaders, and organizations running software and websites engineered by Modern Innovix.
+              {t.testimonials.subtitle}
             </p>
           </div>
         </FadeIn>
@@ -197,9 +122,9 @@ export const TestimonialsSection: React.FC = () => {
 
               <div className="text-xs font-mono tabular-nums text-[#77736B]">
                 <span className="font-bold text-[#201F1B]">
-                  {String(activeIndex + 1).padStart(2, '0')}
+                  {digits(String(activeIndex + 1).padStart(2, '0'))}
                 </span>{' '}
-                / {String(total).padStart(2, '0')}
+                / {digits(String(total).padStart(2, '0'))}
               </div>
             </div>
 
@@ -258,7 +183,7 @@ export const TestimonialsSection: React.FC = () => {
                     {/* Navigation Buttons */}
                     <div className="flex items-center gap-3 self-end sm:self-auto">
                       <div className="flex items-center gap-1.5 mr-2" role="tablist" aria-label="Select testimonial">
-                        {CLIENT_REVIEWS.map((review, idx) => {
+                        {reviews.map((review, idx) => {
                           const isActive = idx === activeIndex;
                           return (
                             <button
@@ -266,7 +191,7 @@ export const TestimonialsSection: React.FC = () => {
                               type="button"
                               role="tab"
                               aria-selected={isActive}
-                              aria-label={`View review by ${review.authorName}`}
+                              aria-label={review.authorName}
                               onClick={() => jumpTo(idx)}
                               className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
                                 isActive
@@ -281,7 +206,7 @@ export const TestimonialsSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => paginate(-1)}
-                        aria-label="Previous client review"
+                        aria-label={t.testimonials.prevAria}
                         className="w-11 h-11 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-[#201F1B] hover:bg-[#273C8B] hover:text-white hover:border-[#273C8B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#273C8B] transition-colors flex items-center justify-center cursor-pointer"
                       >
                         <ArrowLeft className="w-4 h-4" />
@@ -290,7 +215,7 @@ export const TestimonialsSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => paginate(1)}
-                        aria-label="Next client review"
+                        aria-label={t.testimonials.nextAria}
                         className="w-11 h-11 rounded-full bg-[#273C8B] text-white hover:bg-[#1E2F70] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#273C8B] transition-colors flex items-center justify-center cursor-pointer"
                       >
                         <ArrowRight className="w-4 h-4" />
@@ -305,7 +230,7 @@ export const TestimonialsSection: React.FC = () => {
 
         {/* Client Selector Strip */}
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {CLIENT_REVIEWS.map((review, idx) => {
+          {reviews.map((review, idx) => {
             const isActive = idx === activeIndex;
             return (
               <button

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { BookOpen, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { FadeIn, StaggerContainer, StaggerItem } from './AnimatedSection';
@@ -8,6 +9,7 @@ import { blogPath } from '../seo/meta.js';
 
 export const BlogSection: React.FC = () => {
   const { blogs, navigate } = useData();
+  const { t, localize } = useLanguage();
 
   const publishedBlogs = blogs.filter((b) => b.published);
 
@@ -20,14 +22,15 @@ export const BlogSection: React.FC = () => {
           <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
-                06 — INSIGHTS
+                {t.blog.eyebrow}
               </div>
               <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight">
-                Thoughts on technology & <span className="font-serif-display italic text-[#273C8B]">innovation.</span>
+                {t.blog.titleStart}
+                <span className="font-serif-display italic text-[#273C8B]">{t.blog.titleAccent}</span>
               </h2>
             </div>
             <p className="text-sm sm:text-base text-[#77736B] max-w-md">
-              Perspectives, case studies, and practical guides on software engineering, AI, and modern web architecture.
+              {t.blog.subtitle}
             </p>
           </div>
         </FadeIn>
@@ -63,28 +66,25 @@ export const BlogSection: React.FC = () => {
                       }}
                     />
                     <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#273C8B] text-white text-xs font-semibold">
-                      {blog.category}
+                      {localize(blog.category)}
                     </div>
                   </div>
 
                   {/* Content Body */}
                   <div className="p-6">
-                    {/* Meta Row */}
                     <div className="flex items-center gap-3 text-xs text-[#77736B] font-mono mb-3">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
-                        {blog.readTime}
+                        {localize(blog.readTime)}
                       </span>
                       <span>·</span>
                       <span>{blog.isoDate ? <time dateTime={blog.isoDate}>{blog.date}</time> : blog.date}</span>
                     </div>
 
-                    {/* Title */}
                     <h3 className="font-serif-display text-xl font-bold text-[#201F1B] mb-3 group-hover:text-[#273C8B] transition-colors leading-snug">
                       <AppLink to={blogPath(blog)} onClick={(e) => e.stopPropagation()}>{blog.title}</AppLink>
                     </h3>
 
-                    {/* Short Description */}
                     <p className="text-xs sm:text-sm text-[#77736B] line-clamp-3 leading-relaxed mb-4">
                       {blog.shortDescription}
                     </p>
@@ -96,11 +96,11 @@ export const BlogSection: React.FC = () => {
                   <AppLink
                     to={blogPath(blog)}
                     onClick={(e) => e.stopPropagation()}
-                    aria-label={`Read article: ${blog.title}`}
+                    aria-label={`${t.blog.readArticle}: ${blog.title}`}
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-xs font-semibold text-[#201F1B] group-hover:bg-[#273C8B] group-hover:text-white group-hover:border-[#273C8B] transition-all cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
-                    <span>Read Article</span>
+                    <span>{t.blog.readArticle}</span>
                   </AppLink>
                 </div>
 

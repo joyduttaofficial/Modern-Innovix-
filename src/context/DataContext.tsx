@@ -30,6 +30,7 @@ import {
 interface DataContextType {
   companyInfo: CompanyInfo;
   projects: Project[];
+  homeProjects: Project[];
   services: Service[];
   statistics: Statistic[];
   faqs: FaqItem[];
@@ -131,6 +132,15 @@ function cleanProject(p: Partial<Project>): Partial<Project> {
     .forEach((k) => { if (out[k] !== undefined) (out as Record<string, unknown>)[k] = trimStr(out[k]); });
   if (out.featureTags) out.featureTags = out.featureTags.map((t) => t.trim()).filter(Boolean);
   if (out.galleryUrls) out.galleryUrls = out.galleryUrls.filter(Boolean);
+  if (out.showOnHome !== undefined) out.showOnHome = Boolean(out.showOnHome);
+  if (out.homeOrder !== undefined) {
+    const num = Number(out.homeOrder);
+    if (Number.isFinite(num) && num >= 0 && num <= 100) {
+      out.homeOrder = Math.round(num);
+    } else {
+      delete out.homeOrder;
+    }
+  }
   return out;
 }
 
@@ -269,6 +279,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 mockupUrl: data.mockupUrl || '',
                 galleryUrls: Array.isArray(data.galleryUrls) ? data.galleryUrls : [],
                 awardText: data.awardText || '',
+                showOnHome: Boolean(data.showOnHome),
+                homeOrder: typeof data.homeOrder === 'number' ? data.homeOrder : undefined,
                 createdAt: typeof data.createdAt === 'string' ? data.createdAt : ''
               };
             });
@@ -647,11 +659,23 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem(LOCAL_STORAGE_KEY);
   };
 
+  const selectedHomeProjects = projects
+    .filter((p) => p.showOnHome)
+    .sort((a, b) => {
+      const orderA = typeof a.homeOrder === 'number' && a.homeOrder > 0 ? a.homeOrder : 99;
+      const orderB = typeof b.homeOrder === 'number' && b.homeOrder > 0 ? b.homeOrder : 99;
+      if (orderA !== orderB) return orderA - orderB;
+      return (b.createdAt || '').localeCompare(a.createdAt || '');
+    })
+    .slice(0, 3);
+  const homeProjects = selectedHomeProjects.length > 0 ? selectedHomeProjects : projects.slice(0, 3);
+
   return (
     <DataContext.Provider
       value={{
         companyInfo,
         projects,
+        homeProjects,
         services,
         statistics,
         faqs,

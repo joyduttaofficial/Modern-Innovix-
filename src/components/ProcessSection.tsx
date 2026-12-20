@@ -2,33 +2,15 @@ import React from 'react';
 import { Search, Compass, Cpu, Rocket } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { FadeIn, StaggerContainer, StaggerItem } from './AnimatedSection';
+import { useLanguage } from '../context/LanguageContext';
 
 export const ProcessSection: React.FC = () => {
-  const steps = [
-    {
-      number: '01',
-      title: 'Discover',
-      description: 'We understand your business, goals, challenges and requirements through detailed consultation.',
-      icon: <Search className="w-5 h-5 text-[#273C8B]" />
-    },
-    {
-      number: '02',
-      title: 'Design',
-      description: 'We transform your ideas into a clear design wireframe, visual identity and practical engineering roadmap.',
-      icon: <Compass className="w-5 h-5 text-[#273C8B]" />
-    },
-    {
-      number: '03',
-      title: 'Develop',
-      description: 'Our team builds, tests and refines your digital solution using modern clean code practices.',
-      icon: <Cpu className="w-5 h-5 text-[#273C8B]" />
-    },
-    {
-      number: '04',
-      title: 'Launch & Support',
-      description: 'We launch your project smoothly and provide ongoing maintenance, security updates and continuous improvements.',
-      icon: <Rocket className="w-5 h-5 text-[#273C8B]" />
-    }
+  const { t } = useLanguage();
+  const icons = [
+    <Search className="w-5 h-5 text-[#273C8B]" />,
+    <Compass className="w-5 h-5 text-[#273C8B]" />,
+    <Cpu className="w-5 h-5 text-[#273C8B]" />,
+    <Rocket className="w-5 h-5 text-[#273C8B]" />,
   ];
 
   return (
@@ -39,20 +21,20 @@ export const ProcessSection: React.FC = () => {
         <FadeIn direction="up">
           <div className="mb-16">
             <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
-              03 — OUR PROCESS
+              {t.process.eyebrow}
             </div>
             <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight mb-4">
-              From idea to <span className="font-serif-display italic text-[#273C8B]">reality.</span>
+              {t.process.titleStart}
+              <span className="font-serif-display italic text-[#273C8B]">{t.process.titleAccent}</span>
             </h2>
             <p className="text-base sm:text-lg text-[#77736B] max-w-2xl">
-              A transparent, structured engineering process that turns complex project visions into seamless digital outcomes.
+              {t.process.subtitle}
             </p>
           </div>
         </FadeIn>
 
         {/* Process Cards Grid with Animated Connecting Line */}
         <div className="relative">
-          {/* Subtle animated horizontal connecting line for desktop */}
           <motion.div
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
@@ -62,7 +44,7 @@ export const ProcessSection: React.FC = () => {
           />
 
           <StaggerContainer staggerDelay={0.12} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-            {steps.map((step, index) => (
+            {t.process.steps.map((step, index) => (
               <StaggerItem key={index} className="h-full">
                 <motion.div
                   whileHover={{
@@ -82,7 +64,7 @@ export const ProcessSection: React.FC = () => {
                         whileHover={{ rotate: 8, scale: 1.12 }}
                         className="w-10 h-10 rounded-lg bg-[#273C8B]/10 flex items-center justify-center transition-transform"
                       >
-                        {step.icon}
+                        {icons[index]}
                       </motion.div>
                     </div>
 
@@ -96,7 +78,7 @@ export const ProcessSection: React.FC = () => {
                   </div>
 
                   <div className="mt-6 pt-3 border-t border-[#E3DED6]/60 text-[11px] font-mono text-[#273C8B] font-semibold">
-                    STEP {step.number} OF 04
+                    {t.process.stepLabel(step.number)}
                   </div>
                 </motion.div>
               </StaggerItem>

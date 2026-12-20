@@ -141,7 +141,7 @@ service cloud.firestore {
                'id', 'title', 'category', 'websiteUrl', 'liveUrl',
                'appStoreUrl', 'playStoreUrl', 'description', 'fullDescription',
                'featureTags', 'technologies', 'status', 'mockupUrl',
-               'galleryUrls', 'awardText', 'createdAt'
+               'galleryUrls', 'awardText', 'showOnHome', 'homeOrder', 'createdAt'
              ]) &&
              (!('id' in data) || isShortString(data.id, 128)) &&
              (!('title' in data) || isShortString(data.title, 200)) &&
@@ -158,6 +158,8 @@ service cloud.firestore {
              (!('mockupUrl' in data) || isShortString(data.mockupUrl, 900000)) &&
              (!('galleryUrls' in data) || isBoundedList(data.galleryUrls, 12)) &&
              (!('awardText' in data) || isShortString(data.awardText, 300)) &&
+             (!('showOnHome' in data) || data.showOnHome is bool) &&
+             (!('homeOrder' in data) || (data.homeOrder is number && data.homeOrder >= 0 && data.homeOrder <= 100)) &&
              (!('createdAt' in data) || isShortString(data.createdAt, 60));
     }
 

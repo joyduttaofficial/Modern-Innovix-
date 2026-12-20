@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { X, Clock, Calendar, Images, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const BlogModal: React.FC = () => {
   const { activeBlogModal, setActiveBlogModal } = useData();
+  const { t, localize } = useLanguage();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   if (!activeBlogModal) return null;
@@ -21,7 +23,6 @@ export const BlogModal: React.FC = () => {
         className="bg-[#FDFDFB] border border-[#E3DED6] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
         <button
           onClick={() => setActiveBlogModal(null)}
           className="absolute top-6 right-6 p-2 rounded-full bg-[#FAF6F1] border border-[#E3DED6] text-[#201F1B] hover:bg-[#273C8B] hover:text-white transition-colors z-10 cursor-pointer"
@@ -30,15 +31,14 @@ export const BlogModal: React.FC = () => {
           <X className="w-5 h-5" />
         </button>
 
-        {/* Modal Header */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <span className="px-3 py-1 rounded-full bg-[#273C8B] text-white text-xs font-semibold">
-              {activeBlogModal.category}
+              {localize(activeBlogModal.category)}
             </span>
             <span className="text-xs text-[#77736B] font-mono flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
-              {activeBlogModal.readTime}
+              {localize(activeBlogModal.readTime)}
             </span>
             <span className="text-xs text-[#77736B] font-mono flex items-center gap-1 ml-2">
               <Calendar className="w-3.5 h-3.5" />
@@ -51,7 +51,6 @@ export const BlogModal: React.FC = () => {
           </h3>
         </div>
 
-        {/* Article Image Gallery */}
         <div className="space-y-3 mb-6">
           <div className="relative rounded-2xl border border-[#E3DED6] bg-[#FAF6F1] overflow-hidden aspect-16/9 group">
             <img
@@ -88,7 +87,7 @@ export const BlogModal: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-[#273C8B]">
                 <Images className="w-3.5 h-3.5" />
-                <span>Article Photo Gallery ({allImages.length} Photos)</span>
+                <span>{t.blog.modalGallery(allImages.length)}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {allImages.map((img, idx) => (
@@ -110,18 +109,16 @@ export const BlogModal: React.FC = () => {
           )}
         </div>
 
-        {/* Article Prose Body */}
         <div className="prose prose-stone max-w-none text-sm sm:text-base text-[#201F1B] leading-relaxed whitespace-pre-line mb-8">
           {activeBlogModal.content}
         </div>
 
-        {/* Modal Footer */}
         <div className="flex justify-end pt-4 border-t border-[#E3DED6]">
           <button
             onClick={() => setActiveBlogModal(null)}
             className="px-6 py-2.5 rounded-full bg-[#273C8B] text-white text-xs font-semibold hover:bg-[#1E2F70] transition-all cursor-pointer"
           >
-            Finished Reading
+            {t.blog.modalFinished}
           </button>
         </div>
 

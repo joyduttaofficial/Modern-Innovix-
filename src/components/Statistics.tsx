@@ -1,16 +1,17 @@
 import React from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { StaggerContainer, StaggerItem, CountUpNumber } from './AnimatedSection';
 import { motion } from 'framer-motion';
 
 export const Statistics: React.FC = () => {
   const { statistics } = useData();
+  const { lang, localize, digits } = useLanguage();
 
   const visibleStats = statistics.filter((s) => s.visible);
 
   if (visibleStats.length === 0) return null;
 
-  // Helper function to extract numbers and symbols
   const parseStatValue = (valStr: string) => {
     const numericMatch = valStr.match(/\d+/);
     const num = numericMatch ? parseInt(numericMatch[0], 10) : 0;
@@ -38,18 +39,20 @@ export const Statistics: React.FC = () => {
                   }`}
                 >
                   <div className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-bold text-[#201F1B] mb-2 tracking-tight flex items-baseline gap-1 font-mono tabular-nums">
-                    {num > 0 ? (
+                    {lang === 'bn' ? (
+                      <span>{digits(stat.value)}</span>
+                    ) : num > 0 && !stat.value.includes('/') ? (
                       <CountUpNumber end={num} suffix={suffix} />
                     ) : (
                       <span>{stat.value}</span>
                     )}
                   </div>
                   <div className="text-sm sm:text-base font-semibold text-[#201F1B] mb-1">
-                    {stat.label}
+                    {localize(stat.label)}
                   </div>
                   {stat.description && (
                     <div className="text-xs sm:text-sm text-[#77736B] leading-relaxed">
-                      {stat.description}
+                      {localize(stat.description)}
                     </div>
                   )}
                 </motion.div>

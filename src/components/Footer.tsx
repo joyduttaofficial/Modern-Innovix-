@@ -1,5 +1,6 @@
 import React from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Lock } from 'lucide-react';
 import { NewsletterSignup } from './NewsletterSignup';
 import { AppLink } from './AppLink';
@@ -7,6 +8,7 @@ import { BUSINESS } from '../seo/business.js';
 
 export const Footer: React.FC = () => {
   const { companyInfo, setIsAdminOpen } = useData();
+  const { t, localize, digits } = useLanguage();
 
   return (
     <footer className="bg-[#FAF6F1] border-t border-[#E3DED6] pt-16 pb-12">
@@ -17,7 +19,7 @@ export const Footer: React.FC = () => {
 
         {/* Main Footer Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#E3DED6]">
-          
+
           {/* Brand Column */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
@@ -43,13 +45,13 @@ export const Footer: React.FC = () => {
                 {companyInfo.name}
               </span>
             </div>
-            
+
             <p className="text-base font-serif-display italic text-[#273C8B] font-normal">
-              "{companyInfo.tagline}"
+              "{localize(companyInfo.tagline)}"
             </p>
 
             <p className="text-xs text-[#77736B] leading-relaxed max-w-sm">
-              Modern Innovix is an IT company in Jashore, Bangladesh building custom software, business systems, websites and digital marketing for clients in Bangladesh and abroad.
+              {t.footer.blurb}
             </p>
 
             <address className="not-italic text-xs text-[#77736B] leading-relaxed space-y-1">
@@ -60,14 +62,14 @@ export const Footer: React.FC = () => {
                 {' · '}
                 <a href={`mailto:${BUSINESS.email}`} className="hover:text-[#273C8B]">{BUSINESS.email}</a>
               </div>
-              <div>{BUSINESS.hoursDisplay}</div>
+              <div>{localize(BUSINESS.hoursDisplay)}</div>
             </address>
           </div>
 
           {/* Services Links Column */}
           <div className="lg:col-span-3 space-y-3">
             <h2 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
-              Services
+              {t.footer.servicesHeading}
             </h2>
             <ul className="space-y-2 text-xs text-[#77736B]">
               {[
@@ -81,7 +83,11 @@ export const Footer: React.FC = () => {
                 ['digital-marketing', 'Digital Marketing'],
                 ['graphic-design', 'Graphic Design'],
               ].map(([slug, name]) => (
-                <li key={slug}><AppLink to={`/services/${slug}`} className="hover:text-[#273C8B] transition-colors">{name}</AppLink></li>
+                <li key={slug}>
+                  <AppLink to={`/services/${slug}`} className="hover:text-[#273C8B] transition-colors">
+                    {localize(name)}
+                  </AppLink>
+                </li>
               ))}
             </ul>
           </div>
@@ -89,22 +95,22 @@ export const Footer: React.FC = () => {
           {/* Company Links Column */}
           <div className="lg:col-span-2 space-y-3">
             <h2 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
-              Company
+              {t.footer.companyHeading}
             </h2>
             <ul className="space-y-2 text-xs text-[#77736B]">
-              <li><AppLink to="/" className="hover:text-[#273C8B] transition-colors">Home</AppLink></li>
-              <li><AppLink to="/projects" className="hover:text-[#273C8B] transition-colors">Portfolio</AppLink></li>
-              <li><AppLink to="/services" className="hover:text-[#273C8B] transition-colors">Services</AppLink></li>
-              <li><AppLink to="/about" className="hover:text-[#273C8B] transition-colors">About Us</AppLink></li>
-              <li><AppLink to="/blog" className="hover:text-[#273C8B] transition-colors">Blog</AppLink></li>
-              <li><AppLink to="/contact" className="hover:text-[#273C8B] transition-colors">Contact</AppLink></li>
+              <li><AppLink to="/" className="hover:text-[#273C8B] transition-colors">{t.footer.links.home}</AppLink></li>
+              <li><AppLink to="/projects" className="hover:text-[#273C8B] transition-colors">{t.footer.links.portfolio}</AppLink></li>
+              <li><AppLink to="/services" className="hover:text-[#273C8B] transition-colors">{t.footer.links.services}</AppLink></li>
+              <li><AppLink to="/about" className="hover:text-[#273C8B] transition-colors">{t.footer.links.about}</AppLink></li>
+              <li><AppLink to="/blog" className="hover:text-[#273C8B] transition-colors">{t.footer.links.blog}</AppLink></li>
+              <li><AppLink to="/contact" className="hover:text-[#273C8B] transition-colors">{t.footer.links.contact}</AppLink></li>
             </ul>
           </div>
 
           {/* Social Links Column */}
           <div className="lg:col-span-2 space-y-3">
             <h2 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold">
-              Social
+              {t.footer.socialHeading}
             </h2>
             <ul className="space-y-2 text-xs text-[#77736B]">
               {companyInfo.facebook && <li><a href={companyInfo.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-[#273C8B] transition-colors">Facebook</a></li>}
@@ -119,12 +125,12 @@ export const Footer: React.FC = () => {
         {/* Bottom Copyright & Admin trigger */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#77736B]">
           <div>
-            © {new Date().getFullYear()} {BUSINESS.legalName}. All rights reserved.
+            © {digits(new Date().getFullYear())} {BUSINESS.legalName}. {t.footer.rights}
           </div>
 
           <div className="flex items-center gap-4">
             <AppLink to="/privacy-policy" className="hover:text-[#273C8B] transition-colors">
-              Privacy Policy
+              {t.footer.privacy}
             </AppLink>
             <span>·</span>
             <AppLink to="/terms-of-service" className="hover:text-[#273C8B] transition-colors">
@@ -136,7 +142,7 @@ export const Footer: React.FC = () => {
               className="inline-flex items-center gap-1 hover:text-[#273C8B] transition-colors cursor-pointer"
             >
               <Lock className="w-3 h-3" />
-              <span>Admin Panel</span>
+              <span>{t.footer.adminPanel}</span>
             </button>
           </div>
         </div>

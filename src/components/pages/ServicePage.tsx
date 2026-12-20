@@ -5,19 +5,21 @@ import { BUSINESS } from '../../seo/business.js';
 import { AppLink } from '../AppLink';
 import { PageIntro } from '../PageIntro';
 import { FadeIn } from '../AnimatedSection';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Faq = { q: string; a: string };
 type Section = { h2: string; paragraphs?: string[]; bullets?: string[] };
 
 export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
   const s = getServicePage(slug);
+  const { t, localize } = useLanguage();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   if (!s) return null;
 
   const crumbs = [
-    { name: 'Home', path: '/' },
-    { name: 'Services', path: '/services' },
-    { name: s.navTitle, path: `/services/${s.slug}` },
+    { name: t.nav.home, path: '/' },
+    { name: t.nav.services, path: '/services' },
+    { name: localize(s.navTitle), path: `/services/${s.slug}` },
   ];
   const examples = (s.examples as string[]).map((k) => (PROJECTS as Record<string, { name: string; url: string; note: string }>)[k]).filter(Boolean);
   const related = (s.related as string[]).map((r) => getServicePage(r)).filter(Boolean);
@@ -55,7 +57,7 @@ export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
             ))}
 
             <FadeIn direction="up">
-              <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#201F1B] mb-4">Business benefits</h2>
+              <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#201F1B] mb-4">{t.servicePage.benefits}</h2>
               <ul className="space-y-2.5">
                 {(s.benefits as string[]).map((b) => (
                   <li key={b} className="flex items-start gap-2.5 text-base text-[#4A4740]">
@@ -68,26 +70,27 @@ export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
 
             {examples.length > 0 && (
               <FadeIn direction="up">
-                <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#201F1B] mb-4">Related projects</h2>
+                <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#201F1B] mb-4">{t.servicePage.relatedProjects}</h2>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {examples.map((p) => (
                     <li key={p.name} className="bg-[#FDFDFB] border border-[#E3DED6] rounded-xl p-5">
                       <h3 className="font-serif-display text-lg font-bold text-[#201F1B]">{p.name}</h3>
                       <p className="text-sm text-[#77736B] mt-1 mb-3">{p.note.charAt(0).toUpperCase() + p.note.slice(1)}</p>
                       <a href={p.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#273C8B] hover:underline">
-                        View live project <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        {t.servicePage.viewLive} <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </li>
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-[#77736B]">
-                  See more in our <AppLink to="/projects" className="text-[#273C8B] underline underline-offset-2">portfolio</AppLink>.
+                  {t.servicePage.seeMorePrefix}
+                  <AppLink to="/projects" className="text-[#273C8B] underline underline-offset-2">{t.servicePage.portfolioLink}</AppLink>.
                 </p>
               </FadeIn>
             )}
 
             <FadeIn direction="up">
-              <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#201F1B] mb-4">Frequently asked questions</h2>
+              <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#201F1B] mb-4">{t.servicePage.faqs}</h2>
               <div className="space-y-3">
                 {(s.faqs as Faq[]).map((f, i) => {
                   const open = openFaq === i;
@@ -104,7 +107,6 @@ export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
                           {open ? <Minus className="w-4 h-4 shrink-0" aria-hidden="true" /> : <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />}
                         </button>
                       </h3>
-                      {/* Answer stays in the DOM so it is readable by search engines. */}
                       <div hidden={!open} className="px-4 pb-4 text-sm text-[#4A4740] leading-relaxed">{f.a}</div>
                     </div>
                   );
@@ -115,15 +117,15 @@ export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
 
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28 self-start">
             <div className="bg-[#273C8B] text-white rounded-2xl p-6">
-              <h2 className="font-serif-display text-2xl font-bold mb-2">Discuss your project</h2>
+              <h2 className="font-serif-display text-2xl font-bold mb-2">{t.servicePage.discussTitle}</h2>
               <p className="text-sm text-white/80 mb-5">
-                Tell us what you need and we will reply with questions, a suggested approach and a quotation.
+                {t.servicePage.discussText}
               </p>
               <AppLink
                 to="/contact"
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-[#273C8B] font-semibold text-sm hover:bg-[#FAF6F1] transition-colors"
               >
-                Start a project <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                {t.servicePage.startCta} <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </AppLink>
               <a
                 href={`tel:${BUSINESS.phoneE164}`}
@@ -135,15 +137,15 @@ export const ServicePage: React.FC<{ slug: string }> = ({ slug }) => {
 
             {related.length > 0 && (
               <div className="bg-[#FDFDFB] border border-[#E3DED6] rounded-2xl p-6">
-                <h2 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold mb-3">Related services</h2>
+                <h2 className="text-xs font-mono uppercase tracking-widest text-[#201F1B] font-bold mb-3">{t.servicePage.relatedServices}</h2>
                 <ul className="space-y-2">
                   {related.map((r: { slug: string; navTitle: string }) => (
                     <li key={r.slug}>
-                      <AppLink to={`/services/${r.slug}`} className="text-sm text-[#273C8B] hover:underline">{r.navTitle}</AppLink>
+                      <AppLink to={`/services/${r.slug}`} className="text-sm text-[#273C8B] hover:underline">{localize(r.navTitle)}</AppLink>
                     </li>
                   ))}
                   <li>
-                    <AppLink to="/services" className="text-sm text-[#77736B] hover:underline">All services</AppLink>
+                    <AppLink to="/services" className="text-sm text-[#77736B] hover:underline">{t.servicePage.allServices}</AppLink>
                   </li>
                 </ul>
               </div>

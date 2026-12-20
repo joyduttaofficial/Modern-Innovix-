@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FadeIn, StaggerContainer, StaggerItem } from './AnimatedSection';
 
 export const FaqSection: React.FC = () => {
   const { faqs } = useData();
+  const { t, localize } = useLanguage();
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id || null);
 
   const toggleFaq = (id: string) => {
@@ -20,13 +22,14 @@ export const FaqSection: React.FC = () => {
         <FadeIn direction="up">
           <div className="text-center mb-16">
             <div className="text-xs font-semibold tracking-widest text-[#273C8B] uppercase font-mono mb-3">
-              05 — FAQ
+              {t.faq.eyebrow}
             </div>
             <h2 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#201F1B] tracking-tight mb-4">
-              Questions, <span className="font-serif-display italic text-[#273C8B]">answered.</span>
+              {t.faq.titleStart}
+              <span className="font-serif-display italic text-[#273C8B]">{t.faq.titleAccent}</span>
             </h2>
             <p className="text-base sm:text-lg text-[#77736B]">
-              Everything you need to know about working with Modern Innovix.
+              {t.faq.subtitle}
             </p>
           </div>
         </FadeIn>
@@ -45,7 +48,7 @@ export const FaqSection: React.FC = () => {
                   >
                     <span className="flex items-center gap-3">
                       <HelpCircle className="w-5 h-5 text-[#273C8B] shrink-0" />
-                      <span>{faq.question}</span>
+                      <span>{localize(faq.question)}</span>
                     </span>
                     <motion.div
                       animate={{ rotate: isOpen ? 180 : 0 }}
@@ -68,7 +71,7 @@ export const FaqSection: React.FC = () => {
                         className="overflow-hidden"
                       >
                         <div className="px-6 pb-6 pt-4 text-sm sm:text-base text-[#77736B] leading-relaxed border-t border-[#E3DED6]/40 mt-1">
-                          {faq.answer}
+                          {localize(faq.answer)}
                         </div>
                       </motion.div>
                     )}
