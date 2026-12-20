@@ -1,6 +1,8 @@
 import React, { Suspense, lazy } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { DataProvider, useData } from './context/DataContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { PAGE_INTRO_BN, BREADCRUMB_BN } from './i18n/translations';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { MovingTicker } from './components/MovingTicker';
@@ -43,9 +45,22 @@ const AdminGate: React.FC = () => {
 
 const MainContent: React.FC = () => {
   const { currentPage, currentRoute } = useData();
+  const { lang } = useLanguage();
   const meta = getRouteMeta(currentRoute);
+  const localizedIntro = lang === 'bn' ? PAGE_INTRO_BN[currentPage] : undefined;
+  const localizedCrumbs =
+    lang === 'bn' && Array.isArray(meta.breadcrumbs)
+      ? meta.breadcrumbs.map((c: { name: string; path: string }) => ({
+          ...c,
+          name: BREADCRUMB_BN[c.name] || c.name,
+        }))
+      : meta.breadcrumbs;
   const intro = currentPage !== 'home' && meta.h1 ? (
-    <PageIntro crumbs={meta.breadcrumbs} h1={meta.h1} intro={meta.intro} />
+    <PageIntro
+      crumbs={localizedCrumbs}
+      h1={localizedIntro?.h1 || meta.h1}
+      intro={localizedIntro?.intro || meta.intro}
+    />
   ) : null;
   const route = currentRoute as { serviceSlug?: string; post?: import('./types').BlogPost; path: string };
 
@@ -64,7 +79,7 @@ const MainContent: React.FC = () => {
               <Hero />
               <MovingTicker />
               <Statistics />
-              <SelectedWork />
+              <SelectedWork mode="home" />
               <ServicesSection />
               <HomeSeoContent />
               <ServicesDirectory />
@@ -91,7 +106,7 @@ const MainContent: React.FC = () => {
           {currentPage === 'projects' && (
             <>
               {intro}
-              <SelectedWork />
+              <SelectedWork mode="all" />
               <ContactSection />
             </>
           )}
@@ -133,21 +148,23 @@ const MainContent: React.FC = () => {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <DataProvider>
-        <SeoHead />
-        <AgentTools />
-        <div className="min-h-screen bg-[#FAF6F1] text-[#201F1B] flex flex-col font-sans selection:bg-[#273C8B] selection:text-white">
-          <Header />
-          <MainContent />
-          <Footer />
+      <LanguageProvider>
+        <DataProvider>
+          <SeoHead />
+          <AgentTools />
+          <div className="min-h-screen bg-[#FAF6F1] text-[#201F1B] flex flex-col font-sans selection:bg-[#273C8B] selection:text-white">
+            <Header />
+            <MainContent />
+            <Footer />
 
-          {/* Global Modals */}
-          <ProjectModal />
-          <ServiceModal />
-          <BlogModal />
-          <AdminGate />
-        </div>
-      </DataProvider>
+            {/* Global Modals */}
+            <ProjectModal />
+            <ServiceModal />
+            <BlogModal />
+            <AdminGate />
+          </div>
+        </DataProvider>
+      </LanguageProvider>
     </MotionConfig>
   );
 }
